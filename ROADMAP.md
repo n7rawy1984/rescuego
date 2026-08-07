@@ -13,7 +13,7 @@ When the status of any phase changes, update this document. Do not update [PROJE
 
 ## Current State Summary
 
-The application is feature-complete through Phase 5 (KYC) and has received four security/infrastructure remediation batches (migrations 039–045). PPJ has been re-enabled via migration 045 and is under end-to-end testing. The fair-price formula has been intentionally relaxed for testing (migration 044) and must be redesigned before launch.
+Core implementation is complete through Phase 6 (Marketplace V2), with the PPJ sub-feature still under end-to-end testing. Tiered Dispatch remains in progress. The production migration baseline is 059, with all migrations 001–059 applied; detailed application and verification evidence remains in [PROJECT_STATUS.md]. Tiered Dispatch migrations 051–055 and 057 are applied, while migration 056 is a separate emergency grants/default-privileges hotfix and migrations 058–059 are a separate Billing-Period Integrity batch. The fair-price formula remains intentionally relaxed for testing (migration 044) and must be redesigned before launch.
 
 For the current migration baseline, open findings, and launch blockers, see [PROJECT_STATUS.md §1–§6].
 
@@ -86,7 +86,7 @@ Subscription billing for all three plan tiers is implemented and functional in T
 
 ### Phase 4 — Operational Infrastructure ✅ COMPLETE
 
-All four cron routes are configured and deployed in `vercel.json`.
+All four cron schedules are configured in `vercel.json`. The `marketplace-cron` authentication/execution path was verified in production on July 15, 2026; route-specific runtime verification remains tracked in [PROJECT_STATUS.md].
 
 | Route | Schedule | Purpose |
 |---|---|---|
@@ -99,7 +99,7 @@ All four cron routes are configured and deployed in `vercel.json`.
 - `env.ts` hard-fails at startup in production if `OPS_CRON_SECRET` is missing or < 32 chars
 
 > Resolved July 15, 2026: cron auth incident (401s; Vercel `CRON_SECRET` was not present in the Vercel project environment until 2026-07-14) is CLOSED and verified in production. See [PROJECT_STATUS.md §12].
-> Open item: weekly SLA reset is non-atomic (two UPDATE statements). See [PROJECT_STATUS.md §13].
+> LB-10 is CLOSED: migration 047 moved the weekly SLA reset into the atomic `weekly_sla_reset_atomic` RPC. See [PROJECT_STATUS.md §13].
 
 ---
 
@@ -109,7 +109,7 @@ Provider KYC flow is fully implemented.
 
 - Provider status machine: `pending` → `under_review` → `active` | `rejected` | `suspended`
 - Document upload route (`/api/providers/documents`): MIME type, magic bytes, file size ≤ 5 MB, extension validation
-- Supabase Storage bucket `provider-documents` with provider-owned path RLS (migration 023)
+- `provider-documents` Storage design and provider-owned path policies are defined by migration 023; production bucket existence, privacy, and effective RLS/path enforcement remain subject to live dashboard/upload verification
 - `provider_kyc_log` audit table (migration 038)
 - `admin_update_provider_status_atomic` RPC: atomic status update + audit log insert (migration 041)
 - Admin provider review UI with document signed URL viewer and `AdminProviderActions` component
@@ -117,7 +117,7 @@ Provider KYC flow is fully implemented.
 - `create-checkout` route: `rejected`/`suspended` providers receive 403 before checkout begins
 - `getProviderOnboardingState()` helper for multi-step onboarding UI
 
-> Runtime verification of C2/C3/C4 (immutable-column triggers and KYC webhook guard) is pending cloud confirmation. See [PROJECT_STATUS.md §7].
+> LB-3 is CLOSED for its defined scope: the C2/C3 protection functions and triggers were confirmed present in production on July 1, 2026. An attempted self-escalation smoke test remains optional QA and does not reopen LB-3. C4's Stripe KYC path still requires a live Stripe test. See [PROJECT_STATUS.md §7].
 
 ---
 
@@ -127,12 +127,12 @@ The full Marketplace V2 quote flow is implemented. PPJ post-selection fee gate r
 
 **Schema and RPCs:**
 - `request_quotes` table, `provider_dispatch_log` table, `fair_price_config` table (migration 031)
-- `submit_quote_atomic` RPC: fair-price validation, daily limit check, quote insert (migration 031/039)
-- `select_quote_atomic` RPC: plan-branched selection (migration 031/040/045)
+- `submit_quote_atomic` RPC: current production definition includes quote-submission controls, tier-delay authorization, fair-price validation, and provider-limit SSOT wiring; detailed provenance belongs in [PROJECT_STATUS.md] and [ARCHITECTURE.md]
+- `select_quote_atomic` RPC: current production definition includes subscriber/PPJ branching, allowance/overage/credit handling, provider-row locking, and the negative-credit floor; detailed provenance belongs in [PROJECT_STATUS.md] and [ARCHITECTURE.md]
 - `sla_check_and_release` RPC: SLA enforcement for `accepted`/`en_route`/`arrived` states (migration 031/040)
 - `expire_ppj_payment_selection_atomic` RPC: expires timed-out PPJ payment windows (migration 045)
 - `finalize_ppj_selection_atomic` RPC: atomic PPJ fee payment → request accepted (migration 045)
-- `get_nearby_open_requests` updated to return `open` + `quoted` requests with destination and fuzzy coordinates (migrations 033/035/039)
+- `get_nearby_open_requests` RPC: current production definition implements Tiered Dispatch visibility, `visible_at`, snapshot-based tier logic, and the approved radius behavior; detailed provenance belongs in [PROJECT_STATUS.md] and [ARCHITECTURE.md]
 
 **Provider scoring:** Four-component formula (rating 40%, proximity 30%, price 20%, acceptance 10%); top 5 of up to 20 pending quotes. See [ARCHITECTURE.md §4].
 
@@ -149,11 +149,11 @@ The full Marketplace V2 quote flow is implemented. PPJ post-selection fee gate r
 
 **Fair price status:** Validation active; bounds intentionally widened by migration 044 for testing. LAUNCH BLOCKER — formula must be redesigned before go-live. See [PROJECT_STATUS.md §10] and [DEFERRED_PRODUCT_BACKLOG P9].
 
-**Open marketplace security items:** Legacy accept bypass (H2), overage gap in V2 selection (H3), accept RPC active-job check (H6). See [PROJECT_STATUS.md §7].
+**Open marketplace security item:** LB-6/H2 remains OPEN pending production deployment/runtime confirmation. The repository fix is CODE COMPLETE: the legacy route blocks subscription providers with `V2_QUOTE_REQUIRED` and PPJ providers with `PPJ_PAYMENT_REQUIRED`, so the route cannot perform a DB write. LB-5/H6 and LB-7/H3 are CLOSED. See [PROJECT_STATUS.md §7].
 
 ---
 
-### Security Remediation Batches 1–4 ✅ COMPLETE (cloud verification pending)
+### Security Remediation Batches 1–4 ✅ COMPLETE
 
 Four successive security and integrity remediation batches have been implemented in migrations 039–045.
 
@@ -164,22 +164,26 @@ Four successive security and integrity remediation batches have been implemented
 | Batch 3 | 041, 042, 043 | H5 `admin_update_provider_status_atomic` (atomic KYC log); phantom `updated_at` → `created_at` fix (migration 042); `idx_jobs_en_route_at` partial index (migration 043) |
 | Batch 4 | 044, 045 | Fair-price bounds widened for testing (migration 044); PPJ post-selection fee gate re-enabled (migration 045); P4-H1 GET rate limits; P4-C2 monthly reset pagination; P4-M2 EXPIRE\_BATCH\_LIMIT; P4-H4 cron HTTP 500 on failure |
 
-All fixes are code-complete. Runtime verification of cloud migration state is pending. See [PROJECT_STATUS.md §4] for the full runtime verification table and [PROJECT_STATUS.md §7] for remaining open security findings.
+All migrations in these batches are applied. Migration application through the current production baseline 059 is CLOSED; individual runtime QA remains tracked separately. See [PROJECT_STATUS.md §4] for the full verification table and [PROJECT_STATUS.md §7] for remaining open security findings.
 
 ---
 
-### Tiered Dispatch (migrations 051–056) — IN PROGRESS
+### Tiered Dispatch (migrations 051–055 and 057) — IN PROGRESS
 
 | Migration | Status |
 |---|---|
 | 051 — dispatch foundation schema | APPLIED & verified July 8, 2026 |
 | 052 — subscriber count snapshot | APPLIED & verified July 8, 2026 |
-| 053 — tiered visibility RPC | Code complete; cloud-application status UNVERIFIED this session — see [PROJECT_STATUS.md §3] |
+| 053 — tiered visibility RPC | APPLIED & LIVE-DEFINITION VERIFIED |
 | 054 — Phase 3 Step 1 SSOT + D5 infra | APPLIED & verified July 12, 2026 |
-| 055 — Phase 3 Step 2 visibility-delay gate (`submit_quote_atomic`) | Code complete; cloud-application status UNVERIFIED this session — see [PROJECT_STATUS.md §3] |
-| 056 — grants hotfix | APPLIED & verified July 13, 2026 |
+| 055 — Phase 3 Step 2 visibility-delay gate (`submit_quote_atomic`) | APPLIED & LIVE-DEFINITION VERIFIED |
+| 057 — Phase 3 Step 3 credit consumption + SSOT wiring | APPLIED & LIVE-DEFINITION VERIFIED; behavioral scenarios 2/3/5/6 remain pending runtime verification |
 
-Phase 3 Steps 3–5 (credit logic: monthly-limit/credit-consumption fix, subscriber-limit restoration + abuse controls) are **not yet written** — next work is migrations 057+. See [TIERED_DISPATCH_051_ANALYSIS.md] and [PROJECT_STATUS.md §6 LB-12].
+Migration 056 is not part of Tiered Dispatch. It is a separate emergency grants/default-privileges hotfix, applied and verified July 13, 2026.
+
+Migrations 058–059 form a separate Billing-Period Integrity batch. Both are applied; migration 058's activation path is RUNTIME-VERIFIED, while its renewal path is not. Migration 059 is LIVE-DEFINITION VERIFIED, while its floor-guard branch is not runtime-verified.
+
+LB-12 remains PARTIALLY COMPLETE / OPEN. Migration 057 completed Step 3 at the applied/live-definition level, but its behavioral scenarios 2/3/5/6 remain pending. Steps 4–5—D5 restoration and abuse controls, migration-053 helper adoption—and Quote Reachability Parity also remain. See [PROJECT_STATUS.md §6 LB-12] for detailed evidence.
 
 **Related known issue — CLOSED July 15, 2026:** the disappearing quoted-request bug (customer's active request masked from the dashboard once `quoted_at` is stale) had a confirmed root cause but no code fix. It is now CLOSED as "works as designed" per a binding decision approving the current `quoted_at` + 20-minute expiry rule for launch, confirmed by a live production test. See [PROJECT_STATUS.md §6 LB-13, §15].
 
@@ -189,21 +193,22 @@ Phase 3 Steps 3–5 (credit logic: monthly-limit/credit-consumption fix, subscri
 
 The following must be resolved before production traffic and real payments. See [PROJECT_STATUS.md §5–§6] for the detailed current status of each.
 
-| Blocker | Owner reference |
-|---|---|
-| LB-1 Fair price formula redesign (two-leg distance + destination) | [DEFERRED_PRODUCT_BACKLOG P9, P1, P2] |
-| LB-2 Cloud migration verification (039–045 applied?) | [PROJECT_STATUS.md §3–§4] |
-| LB-3 C2/C3 runtime verification (immutable-column triggers confirmed?) | [PROJECT_STATUS.md §7] |
-| LB-4 Stripe go-live switch | [PROJECT_STATUS.md §11] |
-| LB-5 H6 — accept RPC active-job check misses en\_route/arrived | [PROJECT_STATUS.md §7] |
-| LB-6 H2 — legacy accept bypasses V2 for subscription providers | [PROJECT_STATUS.md §7] |
-| LB-7 H3 — no overage gate in `select_quote_atomic` | [PROJECT_STATUS.md §7] |
-| LB-8 P4-C1 — thundering herd realtime broadcast | [PROJECT_STATUS.md §13] |
-| LB-9 OG image / logo file extension gaps | [PROJECT_STATUS.md §2] |
-| LB-10 P4-H3 — weekly SLA reset non-atomic | [PROJECT_STATUS.md §13] |
-| LB-11 `NEXT_PUBLIC_SITE_URL` not set in Vercel | [PROJECT_STATUS.md §11] |
-| LB-12 Phase 3 credit logic (Steps 3–5, migrations 057+) — NOT YET WRITTEN | [TIERED_DISPATCH_051_ANALYSIS.md], [PROJECT_STATUS.md §6 LB-12] |
-| LB-13 Disappearing quoted-request bug — **CLOSED**, works as designed per approved expiry rule | [PROJECT_STATUS.md §6 LB-13] |
+| Blocker | Status | Owner reference |
+|---|---|---|
+| LB-1 Fair price formula redesign (two-leg distance + destination); requires recovery-operator consultation | **OPEN** | [DEFERRED_PRODUCT_BACKLOG P9, P1, P2] |
+| LB-2 Cloud migration verification; all migrations 001–059 applied, with 053/055/057/059 live-definition verified | **CLOSED** | [PROJECT_STATUS.md §3–§4] |
+| LB-3 C2/C3 immutable-column protection; functions/triggers confirmed present in production July 1, 2026 | **CLOSED** | [PROJECT_STATUS.md §7] |
+| LB-4 Stripe go-live switch | **OPEN** | [PROJECT_STATUS.md §11] |
+| LB-5 H6 accept active-job check; source-verified in migration 029 | **CLOSED** | [PROJECT_STATUS.md §7] |
+| LB-6 H2 legacy accept bypass; repository fix CODE COMPLETE, production deployment/runtime confirmation pending | **OPEN** | [PROJECT_STATUS.md §7] |
+| LB-7 H3 overage gate in `select_quote_atomic`; migrations 047/048 applied and lock runtime-verified July 5, 2026 | **CLOSED** | [PROJECT_STATUS.md §7] |
+| LB-8 P4-C1 thundering-herd realtime broadcast | **OPEN** | [PROJECT_STATUS.md §13] |
+| LB-9 OG-image/logo paths; repository mismatch resolved, deployed-production metadata validation pending | **PARTIALLY COMPLETE / OPEN** | [PROJECT_STATUS.md §2] |
+| LB-10 weekly SLA reset atomicity; migration 047 atomic RPC applied and source-verified | **CLOSED** | [PROJECT_STATUS.md §13] |
+| LB-11 `NEXT_PUBLIC_SITE_URL` not set in Vercel | **OPEN** | [PROJECT_STATUS.md §11] |
+| LB-12 Phase 3 remaining work; migration 057 applied/live-definition verified, runtime scenarios and Steps 4–5 remain | **PARTIALLY COMPLETE / OPEN** | [PROJECT_STATUS.md §6 LB-12] |
+| LB-13 disappearing quoted-request behavior; approved `quoted_at` + 20-minute rule | **CLOSED** | [PROJECT_STATUS.md §6 LB-13] |
+| LB-14 mandatory-rating lock vs. new-request visibility | **PENDING CLASSIFICATION** | [PROJECT_STATUS.md §6 LB-14] |
 
 ---
 
@@ -215,14 +220,13 @@ Work required before real-money production traffic.
 
 - Resolve all launch blockers (see table above)
 - Cloud migration smoke tests against a staging Supabase project
-- Runtime verification of C2/C3 triggers, C4 Stripe KYC path, and all PARTIALLY VERIFIED findings
+- Live verification of the C4 Stripe KYC path and all remaining PARTIALLY VERIFIED findings; optional C2/C3 behavioral smoke testing stays separate from closed LB-3
 - Automated test suite: Vitest for `src/lib/` utilities (target 80% coverage), integration tests for API routes and RPCs
 - CI pipeline via GitHub Actions: lint → type-check → tests → `npm audit` → `next build`
 - `/api/health` endpoint with DB connectivity check
 - External uptime monitoring (Better Stack or UptimeRobot)
 - Alerting: 5xx spike, response time > 2 s, DB connection failures
 - Verify backup and restore process (Supabase Pro daily PITR)
-- Resolve P4-H3 weekly SLA reset atomicity (wrap in transaction or convert to RPC)
 - Resolve P4-C1 thundering herd (geographic filter on Realtime channel or pull-based polling)
 - Confirm `provider-documents` bucket is private and RLS policies are verified in production dashboard
 
@@ -244,7 +248,7 @@ Required before V2 marketplace can enforce economically meaningful quote validat
 - Two-leg distance calculation: provider → breakdown + breakdown → destination (P9)
 - Redesigned `fair_price_config` bounds based on UAE two-leg market economics (P2)
 - New migration replacing migration 044 widened values with realistic bounds
-- Re-enable C5 fair price enforcement in full
+- Restore meaningful C5 fair-price enforcement with the approved two-leg formula and realistic production bounds.
 
 See [DEFERRED_PRODUCT_BACKLOG P1, P2, P9] for full scope.
 
