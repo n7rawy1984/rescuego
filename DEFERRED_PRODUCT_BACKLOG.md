@@ -67,7 +67,7 @@ These are the grouping buckets the items below map to. They run **after** the se
 - **Target release:** After Launch (tuning)
 - **Status:** OPEN
 - **Detail:** During testing, the financial estimates shown are sometimes too high / exaggerated relative to realistic market prices.
-- **Owner decision:** Deferred until after consulting real recovery operators. **Reason:** the numbers will change once real prices are known, so tuning now would be wasted. Because security Batch 1 (C5/D2) re-enabled fair-price bounds **read from the `fair_price_config` table**, these can be changed directly in the config table with **no code change**.
+- **Owner decision:** Deferred until after consulting real recovery operators. **Reason:** the numbers will change once real prices are known, so tuning now would be wasted. Fair-price validation is active and reads its bounds from the `fair_price_config` table, so those bounds can be changed directly in the config table with **no code change**.
 - **QA scenario:**
   1. Create a request with a known problem type and distance.
   2. Compare the shown estimate against the agreed real-world price for that scenario.
@@ -104,11 +104,11 @@ These are the grouping buckets the items below map to. They run **after** the se
 - **Target release:** After Launch
 - **Status:** PARTIALLY COVERED (core already implemented)
 - **Detail:** Owner wants requests to surface to the nearest providers, so the customer sees the lowest prices from nearby providers (commercially correct).
-- **Current reality (confirmed during testing):** Already implemented — ring-based dispatch (5km / 10km / 20km / unlimited), `get_nearby_open_requests` RPC sorts by distance, and `provider-score.ts` ranks quotes using distance, price, rating, and completion count. Live test confirmed a request surfaced to multiple providers who quoted, and the customer chose among them.
-- **Outstanding improvement:** Audit finding **MED-01** — ring eligibility is **not enforced in the quote submission API**, so a far provider could still submit a quote even when they should be excluded. Low priority; deferred to Dispatch Tuning.
+- **Current technical state:** Migration 053's applied Tiered Dispatch read path uses frozen provider/subscriber snapshots, plan delays, the zero-subscriber fallback, and the approved `<10 providers` radius expansion; eligible rows are ordered by real distance. `provider-score.ts` separately ranks submitted quotes using distance, price, rating, and completion count.
+- **Outstanding product/implementation boundary:** Full Quote Reachability Parity remains open: migration 055 aligns write-side tier timing only, while GPS freshness, radius/reachability, and other relevant discovery-versus-quote eligibility conditions still require future alignment. Current status and design detail belong to `PROJECT_STATUS.md`, `ARCHITECTURE.md`, and `TIERED_DISPATCH_051_ANALYSIS.md`.
 - **QA scenario:**
-  1. Place two providers at different distances from a request (one inside ring 1, one far outside).
-  - **Expected (after MED-01 fix):** the far provider cannot submit a quote when ring rules should exclude them.
+  1. Place providers so the read-side discovery rules make one eligible and another ineligible because of GPS freshness or radius/reachability.
+  - **Expected (after Quote Reachability Parity):** quote authorization matches the relevant discovery eligibility; an ineligible provider cannot bypass it through the write path.
 
 ### P4a — Redundant "Start Task" button in the provider job flow
 - **Type:** State machine
@@ -177,7 +177,7 @@ These are the grouping buckets the items below map to. They run **after** the se
 - **Target batch:** UX & State Machine (copy) — coordinate with Pricing & Destination since the threshold numbers come from there
 - **Target release:** Soft Launch
 - **Status:** OPEN
-- **Detail:** When the fair-price validation (re-enabled in security Batch 1, C5/D2) rejects a quote that is below or above the configured bounds, the message shown to the provider must be in **Arabic, in simple language the provider can understand** — not a raw code like `price_too_low` / `price_too_high` and not English. The provider should clearly understand that their quoted price is outside the acceptable range and roughly what to do (raise or lower it).
+- **Detail:** When the active fair-price validation rejects a quote that is below or above the configured bounds, the message shown to the provider must be in **Arabic, in simple language the provider can understand** — not a raw code like `price_too_low` / `price_too_high` and not English. The provider should clearly understand that their quoted price is outside the acceptable range and roughly what to do (raise or lower it).
 - **Note:** The RPC returns a reason code (`price_too_low` / `price_too_high`); the route/UI layer must map that code to a friendly Arabic sentence. This is a presentation concern, not a logic change — the bounds themselves stay in `fair_price_config`.
 - **QA scenario:**
   1. As a provider, submit a quote far below the configured minimum for the service type.
@@ -215,23 +215,23 @@ These are the grouping buckets the items below map to. They run **after** the se
   - Must not break `select_quote_atomic` (Batch 2), SLA logic (Batch 2/3), the PPJ payment-bypass guard (kept — it's on the legacy path, correct defense-in-depth), or any Batch 1–4 fix.
 - **403 guard verdict:** KEEP as-is. It's on the legacy free-accept HTTP route; the webhook assigns via the RPC directly (no HTTP call), so the guard cannot block PPJ assignment.
 
-### P8 — Tiered (plan-priority) dispatch is dead code — wire it up or drop it (DECISION DEFERRED)
+### P8 — Tiered Dispatch policy tuning after implementation (DECISION DEFERRED)
 - **Type:** Dispatch
 - **Priority:** Medium
 - **Severity:** Commercial
 - **Effort:** M
 - **Target batch:** Dispatch Tuning (post-launch decision)
-- **Target release:** Decision: before or after soft launch (TBD)
-- **Status:** OPEN (documented, not wired)
-- **Detail:** `src/lib/dispatch.ts` contains a fully-implemented plan-tiered dispatch the owner designed: `getDispatchPriority(plan)` (Business=1, Pro=2, Starter=3, PPJ=4), `computeCurrentRing()` (time-based ring expansion 5/10/15 min → ring 1/2/3/4), `filterDispatchCandidates()` (sorts by priority then distance), PPJ excluded from ring 1. **It has ZERO callers** — never imported or invoked anywhere in `src`.
-- **What's actually live:** dispatch is purely GEOGRAPHIC via `get_nearby_open_requests` — every active+online provider within the 5 km radius sees the same open requests at once, ordered by distance ASC. No plan priority, no time-delay by plan.
-- **Decision needed:** wire up the tiered dispatch (Business sees new requests first, then Pro after a delay, then Starter) before soft launch, or defer to post-launch. This is the "request shown to Business first, then Pro, then Starter" behavior the owner remembered designing — it exists but is not connected.
-- **Note:** This intersects MED-01 (P3) and the legacy-accept question (H2).
+- **Target release:** After Launch (tuning based on real marketplace usage)
+- **Status:** OPEN (post-implementation product tuning decision)
+- **Historical context:** `src/lib/dispatch.ts` contains an older ring-based plan-priority design and still has zero callers. It is not the current dispatch mechanism and should not be confused with the subsequently implemented Tiered Dispatch architecture.
+- **Current technical state:** Tiered Dispatch migrations 051–055 and 057 are applied. Migration 053 implements plan-delayed read-side visibility; migration 055 enforces matching write-side tier timing; migration 057 wires provider-limit SSOT and allowance/credit behavior. Remaining implementation work is tracked by the current status/design authorities, including D5/abuse work, helper adoption, and Quote Reachability Parity.
+- **Decision needed:** After observing real marketplace behavior, decide whether the current tier delays, snapshot/radius rules, and plan differentiation are the desired long-term product policy or should be tuned. Do not treat wiring the zero-caller legacy `dispatch.ts` engine as the outstanding Tiered Dispatch implementation task.
+- **Note:** This intersects P3's Quote Reachability Parity concern. See `TIERED_DISPATCH_051_ANALYSIS.md` for the binding design rationale rather than duplicating it here.
 
 ### P9 — TEMPORARY: fair-price bounds widened for testing (LAUNCH BLOCKER to redesign)
 - **Type:** Pricing (temporary test accommodation)
 - **Priority:** High (as a launch blocker)
-- **Severity:** Commercial / security (re-opens C5 while widened)
+- **Severity:** Commercial / security (validation remains active, but widened bounds make protection economically weak)
 - **Effort:** XS (config-table only)
 - **Target batch:** done as migration 044 (widen); redesign is part of Pricing & Destination
 - **Target release:** MUST be resolved before Soft Launch
@@ -245,7 +245,7 @@ These are the grouping buckets the items below map to. They run **after** the se
   - After widening (044): floor ≈ `base_fee` (e.g. tow ≈ 100 AED, since `100 + distance×0.01`), ceiling effectively unbounded (e.g. `100 + 5km×10000 = 50,100 AED`). Amounts **below** `base_fee` are still correctly rejected `price_too_low` — expected, not a failure.
 - **Owner decision — do NOT treat the current values as the restore target.** The current formula (`base_fee` + distance × per-km rate, single distance: provider→customer) is considered INADEQUATE by the owner because it measures only one leg. The real model must measure TWO legs: provider→breakdown location, and breakdown location→destination (where the recovery takes the vehicle). The current bounds will be REPLACED, not restored, as part of P2 (mandatory emirate dropdown + destination in pricing). So instead of saving the current values as a restore target, leave a prominent reminder that the whole fair-price formula must be REDESIGNED alongside the 7-emirate destination list, after consulting real recovery operators (ties to P1 + P2).
 - **Previous seeded values (migration 031) — for the record only, NOT a restore target (the formula will be redesigned, not reverted):** tow 3–8/100, battery 2–5/80, flat_tire 2–5/60, fuel 2–5/50, lockout 2–6/70, other 2–6/80 (`min_price_per_km`–`max_price_per_km`/`base_fee`).
-- **Launch-blocker reminder:** while widened, any provider can submit almost any price at/above the base-fee floor (C5 effectively re-opened). Before soft launch, the fair-price model must be **redesigned (two-leg distance: provider→breakdown + breakdown→destination, tied to the mandatory 7-emirate destination dropdown)** and re-enabled with realistic operator-informed bounds — see P1 and P2.
+- **Launch-blocker reminder:** while widened, active validation permits almost any price at/above the base-fee floor, so its economic protection is not meaningful. Before soft launch, the fair-price model must be **redesigned (two-leg distance: provider→breakdown + breakdown→destination, tied to the mandatory 7-emirate destination dropdown)** and restored to meaningful enforcement with realistic operator-informed bounds — see P1 and P2.
 - **QA scenario:**
   1. After applying migration 044, as a provider submit a **reasonable low** quote that is **above the base-fee floor** for the service type (e.g. tow with base_fee 100 → quote ~120 AED).
   - **Expected:** accepted (passes the widened range).
@@ -328,16 +328,18 @@ These are the grouping buckets the items below map to. They run **after** the se
   2. A PPJ provider with NO credit is selected.
   - **Expected:** the normal "pay 15 AED within 10 minutes" prompt + countdown (unchanged from P7).
 
-### P14 — Subscriber daily quote limits (5/10/20/3) — review before Phase 3 wires the SSOT
+### P14 — Provider daily quote-limit policy after SSOT wiring (5/10/20/3)
 - **Type:** Pricing / Dispatch (plan limits)
 - **Priority:** Low
 - **Severity:** Commercial
-- **Effort:** XS (values-only change, once Phase 3 wires `get_provider_limits()` into the enforcement RPCs)
-- **Target batch:** Dispatch Tuning / Tiered Dispatch Phase 3 (`select_quote_atomic` + `submit_quote_atomic` rebuild)
-- **Target release:** Decide during Phase 3, or post-launch
+- **Effort:** XS if values-only; larger if the policy semantics change
+- **Target batch:** Dispatch Tuning / post-launch product review
+- **Target release:** After Launch unless re-prioritized
 - **Status:** OPEN
-- **Detail:** Currently ALL plans do NOT share the same daily quote limit — this was a factual correction made during migration 051 (Tiered Dispatch Phase 1): the differentiated limits (starter 5 / pro 10 / business 20 / pay_per_job 3, enforced in `submit_quote_atomic` since migration 039) are ALREADY LIVE, not uniform. Raised during 051 Phase 1 while building the `get_provider_limits()` single-source-of-truth function: should these values be revisited (e.g. raised further for higher subscription tiers as a stronger perk, or tightened on `business` if broker/reseller abuse is observed)?
-- **Owner decision:** Deferred — this is a pricing/product decision, not a schema decision. `get_provider_limits()` was created in migration 051 as exact live-behavior parity (no values changed). Decide at Phase 3 (`select_quote_atomic`/`submit_quote_atomic` gate rebuild) or post-launch, informed by soft-launch usage data — particularly whether `business`'s daily limit of 20 is being abused by brokers/resellers submitting quotes across many requests. When decided, the ONLY change needed is the values inside `get_provider_limits()` — every consuming RPC adopts it automatically once Phase 3 wires them to call it instead of their own hardcoded CASE blocks (that is the point of the SSOT function).
+- **Historical context:** Migration 051 introduced `get_provider_limits()` with live-behavior-parity values: starter 5, pro 10, business 20, and pay-per-job 3 daily quotes. The original deferral asked whether those differentiated limits should change once the function was wired into enforcement.
+- **Current technical state:** The prerequisite is complete. Migration 057 adopted `get_provider_limits()` in the current `submit_quote_atomic` and `select_quote_atomic` architecture and is applied/live-definition verified. The provider-limit SSOT and the current four-case allowance/credit/overage behavior are implemented; pending migration-057 behavioral QA is tracked separately and does not make SSOT wiring a product question.
+- **Still-deferred decision:** Are the current daily limits and the broader plan-limit/credit/overage semantics the desired long-term product policy? In particular, should higher tiers receive different daily limits, should Business remain at 20 if broker/reseller abuse appears, and should future policy changes alter how base allowance, credits, and overage interact? No change is approved here; decide from product goals and usage evidence.
+- **Owner decision:** OPEN / deferred. Implementation completion does not settle the policy. Values-only changes should remain centralized in `get_provider_limits()`; any change to credit/overage semantics requires separate design review.
 - **QA scenario:**
   1. As each plan tier, submit quotes up to the daily limit (starter 5, pro 10, business 20, pay_per_job 3).
   - **Expected:** the (n+1)th quote of the day is rejected `daily_limit_reached` for each plan at its respective threshold, matching `get_provider_limits()`'s current values.
@@ -492,7 +494,7 @@ These are the grouping buckets the items below map to. They run **after** the se
 
 *Last updated: June 28, 2026 — security Batches 1–4 deployed/verified (migrations 039–043). Added P7 (PPJ post-selection fee-gate model), P8 (tiered dispatch is dead code — wire-up decision deferred), P9 (fair-price bounds temporarily widened, LAUNCH BLOCKER — formula to be redesigned two-leg with emirate destination, NOT restored to current values). P9 enriched and marked DONE for the widen step: migration `044_temp_widen_fair_price_bounds.sql` created (min_price_per_km=0.01, max_price_per_km=10000, base_fee unchanged; RPC `submit_quote_atomic` unchanged); confirmed formula `v_min_fair = base_fee + distance_km × min_price_per_km`, `v_max_fair = base_fee + distance_km × max_price_per_km`. Added P10 (premature SLA message on en_route / customer stuck — needs diagnosis), P11 (quote-status feedback messages to provider: submitted-and-waiting, customer-rejected — teaches fair pricing, ties to P5), P12 (cancellation notice lingers on dashboard + has no request identifier), and P13 (PPJ payment prompt shows "pay 15 AED" + countdown even when the provider has a recovery credit — should offer credit-confirmation copy instead; logic already correct, UI/copy only). PPJ post-selection fee gate (migration 045) deployed and in end-to-end testing. Env-var incident resolved (Stripe + cron keys corrected to test). This is a living file; add new testing findings in the same format as they appear.*
 
-*Update July 8, 2026 — Added P14 (subscriber daily quote limits 5/10/20/3 are already live since migration 039, not uniform; reviewing/adjusting these values is deferred to Tiered Dispatch Phase 3, when the new `get_provider_limits()` SSOT function created in migration 051 is wired into the enforcement RPCs).*
+*Update July 8, 2026 — Added P14 when subscriber daily quote limits 5/10/20/3 were live but `get_provider_limits()` wiring was still future work. Current reconciliation: migrations 051/057 completed the SSOT wiring; P14 remains open solely for the post-wiring product-policy decision about daily limits and allowance/credit/overage semantics.*
 
 *Update July 13, 2026 — Added P16 (`expire_stale_open_requests` has no `CREATE FUNCTION` anywhere in `supabase/migrations/` — live schema drift discovered during the migration 056 grants-hotfix audit; migration 056 hardens its grants safely via live-OID lookup regardless, but its definition still needs a reconciliation migration).*
 
