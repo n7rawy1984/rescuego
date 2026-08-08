@@ -1,8 +1,8 @@
 # RescueGo — Setup Guide
 
-This document owns local development setup, the complete migration list (001–045) with correct filenames, environment variable definitions, Supabase project setup, storage bucket setup, Stripe webhook registration, build commands, and cron secret generation.
+This document owns local development setup, the complete migration list (001–059) with correct filenames, environment variable definitions, Supabase project setup, storage bucket setup, Stripe webhook registration, build commands, and cron secret generation.
 
-For **current migration baseline and open cloud gaps**, see [PROJECT_STATUS.md §3, §11].
+For **current production migration and runtime-verification evidence**, see [PROJECT_STATUS.md §1–§4, §11].
 For **architecture and system design**, see [ARCHITECTURE.md].
 For **current launch blockers**, see [PROJECT_STATUS.md §5–§6].
 
@@ -136,13 +136,17 @@ SENTRY_VERIFICATION_ENABLED=false
 
 ## 4. Database Migrations
 
-Apply all 45 SQL migration files in order. Every migration is idempotent — safe to re-run. Never skip a migration. Never run them out of order.
+The current production baseline is **059**. The repository contains 59 SQL migration files, and all migrations 001–059 are applied to production. The next migration number for future development is **060**.
+
+**Fresh environment bootstrap:** Apply the complete chain **001–059 in numerical order**. Do not skip migrations because they are already applied in production, and do not apply only the latest files to an empty database.
+
+**Existing environment upgrade:** Determine the last migration already applied in that environment, then apply every subsequent missing migration consecutively through 059. Never selectively skip an intermediate migration or run files out of order. The repository uses the migration SQL files directly; no separate migration runner is defined here.
 
 **In Supabase SQL Editor:**
 1. Open **SQL Editor → New query**.
 2. Paste the contents of the migration file.
 3. Click **Run**.
-4. Repeat in order for all 45 files.
+4. For a fresh environment, repeat in order for all 59 files. For an existing environment, repeat for each consecutive missing file through 059.
 
 **Required Postgres extensions** (included in `001_initial_schema.sql` — no manual step needed):
 ```sql
@@ -150,7 +154,7 @@ CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 CREATE EXTENSION IF NOT EXISTS postgis;
 ```
 
-### Complete migration list (001–045)
+### Complete migration list (001–059)
 
 | # | Filename | Key changes |
 |---|---|---|
@@ -191,7 +195,7 @@ CREATE EXTENSION IF NOT EXISTS postgis;
 | 035 | `035_nearby_requests_add_destination.sql` | get\_nearby\_open\_requests adds destination columns |
 | 036 | `036_provider_location_lat_lng_columns.sql` | provider\_locations.lat and .lng as GENERATED ALWAYS AS columns |
 | 037 | `037_rls_force_and_explicit_deny.sql` | FORCE ROW LEVEL SECURITY on users and providers; explicit DENY policies |
-| 038 | `038_provider_kyc.sql` | **KYC**: provider status enum expanded; provider\_kyc\_log table; KYC columns on providers; provider-documents Storage bucket |
+| 038 | `038_provider_kyc.sql` | **KYC**: provider status enum expanded; provider\_kyc\_log table; KYC columns on providers |
 | 039 | `039_security_backstop.sql` | **Security Batch 1**: enforce\_users\_immutable\_columns trigger (C2); enforce\_providers\_immutable\_columns trigger (C3); fair-price validation re-enabled (C5); fuzzy coordinates in get\_nearby\_open\_requests (D8) |
 | 040 | `040_rpc_integrity_state_safety.sql` | **Security Batch 2**: request\_price\_change\_atomic (CRIT-01); sla\_check\_and\_release for en\_route/arrived (CRIT-02); release decrement (HIGH-03); ratings.customer\_id (HIGH-05); respond guard (HIGH-06); advance\_job whitelist/search\_path (LOW-01/04); stuck expiry decrement (LOW-03); select\_quote\_atomic removes KYC docs from return (H1) |
 | 041 | `041_admin_provider_status_atomic.sql` | **Security Batch 3a**: admin\_update\_provider\_status\_atomic RPC (H5 — atomic status + audit log) |
@@ -199,14 +203,32 @@ CREATE EXTENSION IF NOT EXISTS postgis;
 | 043 | `043_jobs_en_route_at_index.sql` | **Security Batch 3c**: idx\_jobs\_en\_route\_at partial index (WHERE completed\_at IS NULL) |
 | 044 | `044_temp_widen_fair_price_bounds.sql` | **Security Batch 4a (TEMPORARY — LAUNCH BLOCKER)**: fair\_price\_config bounds widened to min=0.01, max=10000 for testing. NOT a restore target — fair price formula will be redesigned before launch. See [PROJECT_STATUS.md §10]. |
 | 045 | `045_ppj_post_selection_fee_gate.sql` | **Security Batch 4b**: selected\_pending\_payment status; payment\_window\_started\_at column; expire\_ppj\_payment\_selection\_atomic RPC; finalize\_ppj\_selection\_atomic RPC; plan-branched select\_quote\_atomic |
+| 046 | `046_revoke_anon_execute_and_fix_search_path.sql` | Revoke unintended anonymous RPC execution and add fixed function search paths |
+| 047 | `047_overage_gate_v2_and_sla_reset_atomic.sql` | V2 subscriber overage gate and atomic weekly SLA reset RPC |
+| 048 | `048_fix_provider_lock_select_quote_atomic.sql` | Provider-row `FOR UPDATE` correction in `select_quote_atomic` |
+| 049 | `049_allow_cancel_selected_pending_payment.sql` | Allow customer cancellation during `selected_pending_payment` |
+| 050 | `050_fix_update_provider_rating_stars_column.sql` | Restore the rating trigger's correct `stars` column reference |
+| 051 | `051_dispatch_foundation_schema.sql` | **Tiered Dispatch** foundation schema and provider-limit SSOT |
+| 052 | `052_subscriber_count_snapshot.sql` | **Tiered Dispatch** subscriber-count snapshot |
+| 053 | `053_tiered_visibility_rpc.sql` | **Tiered Dispatch** tiered visibility in `get_nearby_open_requests` |
+| 054 | `054_phase3_step1_ssot_and_d5_infra.sql` | **Tiered Dispatch** Phase 3 Step 1 SSOT and D5 infrastructure |
+| 055 | `055_phase3_step2_visibility_delay_gate.sql` | **Tiered Dispatch** submit-time visibility-delay gate |
+| 056 | `056_grants_hotfix.sql` | **Separate emergency hotfix**: function grants and fail-closed default privileges |
+| 057 | `057_phase3_step3_credit_consumption_ssot.sql` | **Tiered Dispatch** Phase 3 Step 3 credit consumption and SSOT wiring |
+| 058 | `058_phase2_billing_period_first_activation.sql` | **Billing-Period Integrity** first-activation marker, backfill, protection, and initialization RPC |
+| 059 | `059_negative_credit_balance_guard.sql` | **Billing-Period Integrity** negative credit-balance floor guard |
 
-After applying all migrations, run the verification queries in [PROJECT_STATUS.md §2] to confirm the key tables, triggers, and indexes exist.
+Current grouping: migrations 039–045 are the security/marketplace remediation batch; 051–055 and 057 are Tiered Dispatch; 056 is a separate emergency grants/default-privileges hotfix; and 058–059 are a separate Billing-Period Integrity batch.
+
+Migration application is closed through 059. Migrations 053/055/057/059 are live-definition verified in production, and migration 058's activation path is runtime-verified. Pending behavioral QA for migration 057 scenarios 2/3/5/6, migration 058's renewal path, and migration 059's floor-guard branch is separate from database bootstrap/application status. See [PROJECT_STATUS.md §1–§4] for current evidence rather than duplicating it here.
+
+After applying all migrations, use the historical/sentinel queries in [PROJECT_STATUS.md §2] for basic checks of the earlier 001–045 milestone. They are not a complete verification checklist for baseline 059; current baseline and runtime evidence remains in [PROJECT_STATUS.md §1–§4].
 
 ---
 
 ## 5. Storage Bucket Setup
 
-The `provider-documents` bucket stores provider KYC documents (Emirates ID, driving license, vehicle photo). Migration 023 applies RLS policies. The bucket itself must be created manually in the Supabase dashboard.
+The `provider-documents` bucket stores provider KYC documents (Emirates ID, driving license, vehicle photo). The bucket itself is not created by a migration and must be created/configured manually in the Supabase dashboard. Migration 023 defines the provider-owned `storage.objects` policies and is applied as part of the full 001–059 chain.
 
 1. Go to **Storage**.
 2. Click **New bucket**.
@@ -316,7 +338,7 @@ For each product:
 3. Add a recurring price in AED for the amount above.
 4. Copy the **price ID** (`price_...`) into `.env.local`.
 
-> The promo price for Starter (149 AED) is a display-only value in the app UI. Create the standard 249 AED price in Stripe — the promo label is controlled by `NEXT_PUBLIC_LAUNCH_PROMO` in the app, not a separate Stripe price.
+> The Starter 149 AED promo shown in the UI is separate from the Stripe subscription price configured here; this setup uses the standard 249 AED recurring Stripe price. `NEXT_PUBLIC_LAUNCH_PROMO` does not control Starter subscription pricing — it controls the flat PPJ launch-promo fee.
 
 ### Local Webhook Forwarding
 
@@ -371,12 +393,12 @@ OPS_CRON_SECRET=<paste the 64-character hex string here>
 
 Add the same value to Vercel environment variables before deploying.
 
-All ops endpoints require:
+For manual calls using the application-managed ops secret, send:
 ```
 Authorization: Bearer <OPS_CRON_SECRET>
 ```
 
-Vercel's own `CRON_SECRET` (set automatically on Pro/Enterprise plans) is also accepted, but only if it meets the ≥32-character minimum. Weak Vercel-managed secrets are logged and ignored by the application.
+The application also accepts Vercel cron requests authenticated with `CRON_SECRET` when that variable is configured for the deployment and is at least 32 characters. Do not assume Vercel has provisioned it automatically; verify or configure it in the relevant project environment. Weak `CRON_SECRET` values are logged and ignored. This additional path does not remove the application's production requirement for `OPS_CRON_SECRET`.
 
 ---
 
@@ -450,7 +472,7 @@ curl -X POST http://localhost:3000/api/ops/weekly-sla-reset \
   -H "Authorization: Bearer <OPS_CRON_SECRET>"
 ```
 
-In production, Vercel invokes these automatically on the schedules defined in `vercel.json`. See [ARCHITECTURE.md §11] for schedule details and SLA thresholds.
+Production cron schedules are configured in `vercel.json`. When that configuration is active on the Vercel deployment, it drives the scheduled route invocations; current route-specific runtime verification evidence is tracked in [PROJECT_STATUS.md].
 
 ---
 
@@ -497,9 +519,9 @@ Before deploying to production, verify every item:
 - [ ] `UPSTASH_REDIS_REST_TOKEN` — Upstash Redis REST token
 
 **Supabase production project:**
-- [ ] All 45 migrations applied in order (001–045)
+- [ ] All 59 migrations applied in order (001–059); next migration number is 060
 - [ ] `provider-documents` bucket exists and is set to Private
-- [ ] Run verification queries from [PROJECT_STATUS.md §2]
+- [ ] Run appropriate setup checks; [PROJECT_STATUS.md §2] contains historical/sentinel evidence for the 001–045 milestone, while current baseline evidence is in §1–§4
 - [ ] Email confirmation enabled
 - [ ] Site URL set to `https://rescuego.ae`
 - [ ] Redirect URLs include `https://rescuego.ae/**`
@@ -511,7 +533,6 @@ Before deploying to production, verify every item:
 
 **Security:**
 - [ ] C2/C3 triggers verified (see [PROJECT_STATUS.md §7] LB-3 for verification SQL)
-- [ ] OG image / logo file extensions corrected (see [PROJECT_STATUS.md §2])
 - [ ] `NEXT_PUBLIC_SOFT_LAUNCH_MODE` is NOT set to `true` in production
 
 For the complete list of launch blockers and their current status, see [PROJECT_STATUS.md §5–§6].
@@ -615,7 +636,7 @@ Restart the dev server after adding env vars.
 ### "Database error: relation does not exist"
 
 **Cause:** Migrations were not applied.
-**Fix:** Apply all 45 migration files in order (§4).
+**Fix:** For a fresh environment, apply all 59 migration files in order, 001–059 (§4). For an existing environment, apply every consecutive missing migration through 059.
 
 ### "PostGIS function error"
 
@@ -624,7 +645,7 @@ Restart the dev server after adding env vars.
 ```sql
 CREATE EXTENSION IF NOT EXISTS postgis;
 ```
-This is included in `001_initial_schema.sql` — if you see this error, re-run migration 001.
+This extension is normally created by `001_initial_schema.sql` at the start of a fresh bootstrap. If it is missing, safely verify or enable it with the idempotent statement above and confirm that the environment's ordered migration sequence was applied correctly. Do not blindly re-run migration 001 on an existing database solely to address this error.
 
 ### Admin cannot view provider documents
 
