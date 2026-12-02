@@ -41,5 +41,15 @@ Status legend: MATCHES roadmap, CONFLICT, MISSING. Severity is ranked by how muc
 18. **F18 Admin dashboard:** the pending counter never counts under_review providers; docs show "مكتملة" when license/vehicle photo are missing; document links vanish after approval.
 19. **F19 False "تحقق من بريدك" banner** (email verification is off by design; only the banner is wrong).
 
+## Additional cases (Dec 3, 00:20)
+
+| # | Case | Result |
+|---|------|--------|
+| 11 | Subscriber (Starter) selection | MATCHES: customer goes straight to accepted, no fee, no 10 min wait; dashboard shows 14 of 15 remaining |
+| 12 | Customer cancels while en route (subscriber) | MATCHES: slot restored (15 remaining), no new credit, preserved PPJ credit untouched |
+| 13 | Recovery credit state after upgrade (read-only DB check) | Credit value still 1 in `providers.ppj_recovery_credits`; F1 is display-only |
+
+Hosting note: the Vercel account reachable from the saved browser (n7rawy1984-8059, Hobby) has no rescuego project. The Vercel project for rescuego.ae is under another account.
+
 ## Not yet tested (continue)
 Cancel at en route, arrived and in progress; provider release; quote expiry; subscriber overage gate; subscription cancel, renew, expiry, Business; second customer/provider; English-UI audit; out-of-range and zero-provider requests; admin requests/revenue pages.
