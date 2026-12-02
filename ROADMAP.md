@@ -292,3 +292,9 @@ When any phase status changes:
 3. Append to [SESSION_LOG.md] with what was done.
 4. Do NOT restate finding detail or migration baselines in this document — reference [PROJECT_STATUS.md].
 5. Do NOT reference `MARKETPLACE_V2_SPEC.md`, `PROJECT_HANDOFF.md`, or `RESCUEGO_MASTER_REFERENCE.md` — those are archived historical documents.
+
+---
+
+## Live test findings (2026-12-03)
+
+A live lifecycle test found 19 issues. Ranked list and evidence: [UX_LIFECYCLE_TEST_2026-12-03.md]. Items that need Medo's decision: [OPEN_DECISIONS.md]. Top priority fix (recovery credit hidden after PPJ to subscription upgrade, finding F1) is on branch `fix/recovery-credit-visible-after-upgrade`. Launch blocker candidate: Stripe success redirect to the wrong domain (F3, environment value, not code).
