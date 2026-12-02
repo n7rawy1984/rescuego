@@ -1,0 +1,45 @@
+# Live UX and lifecycle test, 2026-12-02/03
+
+Scope: live site rescuego.ae, TEST accounts only (rescuego24+testcust1 / +testprov1), Stripe TEST mode, fake GPS in a remote desert location so no real provider was reached. All test data is labelled TEST. Evidence is from the live UI; repo docs were treated as claims.
+
+Status legend: MATCHES roadmap, CONFLICT, MISSING. Severity is ranked by how much it confuses a real customer or provider (1 = worst).
+
+## Cases run
+
+| # | Case | Result |
+|---|------|--------|
+| 1 | Request (tow) with mandatory GPS | MATCHES (design intent: GPS is anti-scam) |
+| 2 | Provider goes online, sends quote | MATCHES |
+| 3 | Customer selects quote, 10 min pending-payment state | MATCHES |
+| 4 | PPJ fee 15 AED (Stripe 4242) then assigned | MATCHES |
+| 5 | En route, arrived, in progress, complete | MATCHES with issues F8, F9, F10 |
+| 6 | Rating and rating lock (LB-14) | MATCHES; F11 |
+| 7 | Customer cancels open request | MATCHES |
+| 8 | Selection expiry (10 min, fee unpaid) | CONFLICT F2 |
+| 9 | Customer cancels after paid fee (PPJ) | MATCHES (credit appears); F6 |
+| 10 | PPJ to Starter upgrade while holding 1 credit | CONFLICT F1 (credit hidden), F3 (redirect) |
+
+## Findings, ranked
+
+1. **F1 Recovery credit invisible after PPJ to subscription upgrade.** Provider held "رصيد استرداد واحد متاح". After buying Starter the credit card vanished. Cause (code): the dashboard card is shown only when `plan === 'pay_per_job'`. Credit is not spent by subscriber selection (select_quote_atomic consumes `job_credit_balance` only), so it is preserved but hidden. Fix prepared on branch `fix/recovery-credit-visible-after-upgrade` (card shown for every plan with explanatory text). DB value still to confirm.
+2. **F2 Selection expiry dead end.** After the 10 min expiry the request returned to open with no offers, the provider card disappeared, and the same provider could not see or re-quote the request. In a one-provider area the request is stuck. Neither side is told it expired.
+3. **F3 Post-payment redirect to the wrong domain.** Stripe success_url uses `getAppUrl()` (NEXT_PUBLIC_APP_URL). Live value sends the provider to rescuego.vercel.app/auth/login after paying, so the session is missing and the page asks to log in. Needs the Vercel env value set to the canonical domain.
+4. **F4 Stripe checkout defaults to USD.** Starter shows $70.50/month for a 249 AED plan with an exchange-rate warning. Default currency should be AED.
+5. **F5 Customer screen says RescueGo "لا يفرض رسوماً على السائقين"** (timeline step 4) while the provider pays 15 AED. The "RescueGo لا يفرض رسوماً" wording also stays in the en-route timeline.
+6. **F6 Cancel dialog says "RescueGo سيتعامل مع تعويض مقدم الخدمة تلقائياً".** A customer can read this as "I will pay". Should say the customer pays nothing.
+7. **F7 Customer timeline and tip do not follow state.** Step 1 and the tip "ستتصل بك بعد القبول" stay the same through open, quotes, awaiting-payment and en route. The cancel button reads "إلغاء الطلب المعيّن" before anything is assigned.
+8. **F8 Arrived state shows "بدء المهمة" and "إتمام المهمة" together.** The provider can complete without starting.
+9. **F9 Provider dashboard shows 5.0 stars with no rating yet.**
+10. **F10 No final-price step on completion.** The job closes at the quoted price.
+11. **F11 No confirmation after rating.** The customer lands on an empty request form.
+12. **F12 Time display shows UTC.** "آخر مشاركة في 19:34" at 23:34 local on first render; correct after refresh.
+13. **F13 Quote card "النطاق العادل: 100 - 100 د.إ"** zero-width range; provider shown only as a code (CF71).
+14. **F14 After re-login the provider is offline;** the pay button then shows an English error "Go online before accepting requests." while the 10 min timer runs.
+15. **F15 Mixed English in Arabic UI:** ppj-pay page, "Active", "Pay Per Job" badges.
+16. **F16 Subscribe page grammar:** "أنت حالياً على لا يوجد اشتراك نشط".
+17. **F17 Jobs-this-month counts a cancelled job.** History shows "—" for a cancelled job amount and uses the location note as the title.
+18. **F18 Admin dashboard:** the pending counter never counts under_review providers; docs show "مكتملة" when license/vehicle photo are missing; document links vanish after approval.
+19. **F19 False "تحقق من بريدك" banner** (email verification is off by design; only the banner is wrong).
+
+## Not yet tested (continue)
+Cancel at en route, arrived and in progress; provider release; quote expiry; subscriber overage gate; subscription cancel, renew, expiry, Business; second customer/provider; English-UI audit; out-of-range and zero-provider requests; admin requests/revenue pages.

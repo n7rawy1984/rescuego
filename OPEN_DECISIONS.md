@@ -1,0 +1,10 @@
+# Open decisions (need Medo, do not decide without him)
+
+Respect existing intents: mandatory GPS (anti-scam), no email verification, customer never pays the platform, credits preserved and not spent while subscribed, price bounds off at pilot start.
+
+1. **Backups.** Supabase Free has no backups and no point-in-time recovery. A manual JSON backup was taken 2026-12-03 and emailed. It excludes auth users and storage documents. Options: (a) upgrade to Supabase Pro (daily backups, cost per month to be confirmed on the Supabase pricing page), (b) scheduled encrypted `pg_dump` to private storage (needs a connection string saved through the vault), (c) flash drive copy now and monthly. Decide which, and where the third copy lives.
+2. **Selection expiry behaviour.** When the 10 minutes pass: should the same provider be allowed to re-quote, or be blocked? Should both sides get a message?
+3. **Completion price.** Keep "closes at quoted price", or ask the provider for the final price at completion?
+4. **Stripe checkout currency.** Force AED, or leave USD/AED choice.
+5. **Provider rating display for new providers.** Show "new" instead of 5.0?
+6. **Customer wording on cancel.** Approve exact Arabic text for the cancel dialog and the "no fee" lines.
