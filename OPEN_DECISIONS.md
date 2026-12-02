@@ -11,3 +11,8 @@ Respect existing intents: mandatory GPS (anti-scam), no email verification, cust
 
 ## Starter launch price (F20)
 The plan page showed a promo of 149 AED/month, but Stripe charges 249 AED. Branch `fix/plan-price-and-ppj-downgrade` shows 249 (what is really charged). If you want the 149 launch offer, the Stripe Starter price must be changed to 149 first, then the page can show it again. Your decision.
+
+## Vercel env fix and preview check (needs Medo, he owns the Vercel account)
+- After a provider pays on Stripe, the redirect goes to rescuego.vercel.app and the provider is logged out (F3). Cause: the Vercel env value `NEXT_PUBLIC_APP_URL` is not https://www.rescuego.ae. Medo must change it in Vercel (Production) and redeploy.
+- Preview check: PRs #2 and #3 pass a local TypeScript check but their Vercel preview builds have not been looked at. Medo should open the PR checks, then merge if green.
+- The rescuego Vercel project is under his primary Google account. Medo declined adding our Gmail, so we do not touch Vercel.
