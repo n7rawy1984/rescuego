@@ -73,3 +73,12 @@ Checked and OK:
 Findings:
 - **S1 (low to medium):** `POST /api/providers/plan` sets `providers.plan = 'pay_per_job'` for any provider with no check for an active Stripe subscription. A subscriber can flip to PPJ locally while Stripe keeps charging, leaving billing and app state out of sync (and the credit card/limits would show the PPJ view). Proposed fix: reject (409) when `stripe_subscription_id` is active, and send the provider to the billing portal to cancel. Not fixed yet. This changes behaviour, so it goes to Medo only if he wants a different rule.
 - Note: migration 057 contains the text "approved design, do not reopen". That is a claim written in a repo file, not Medo's approval. Treat the accounting semantics as still open to his review.
+
+## English UI and admin pass (1:10 AM)
+
+- English UI on provider dashboard, plan, subscribe and pricing pages: fully translated, LTR, no leftover Arabic. The English wording is fine. F20 (149 vs 249) and F22 (admin sentence) show in English too.
+- Pricing page, English, for a subscribed provider: "Launch Offer: Pay Per Job at just 15 AED flat. Limited time only." still shows at the top for a provider who already subscribed. Minor confusion.
+- Access control: a provider opening /admin/requests, /admin/revenue or /admin/providers is sent to the home page (no data shown). /admin itself returns a 404 page. Good.
+- Admin dashboard (as admin): 15 providers (9 active, 6 suspended), 2 customers, 108 total requests, 58 completed, 9 expired, 1 active subscription, 0 failed Stripe events. Admin requests page lists 100 requests with lifecycle and compensation notes ("subscription usage restore", "ppj recovery credit"). Revenue page: PPJ revenue 555 AED from 37 payments, 0 commissions, no Stripe transfers yet.
+- **F23:** my TEST requests and the TEST provider's 15 AED fees are counted in the admin totals (completed jobs, PPJ revenue 555 AED). There is no flag to separate test data from real. Medo should know the numbers include my tests (about 3 paid test fees, 1 test subscription). Suggest an `is_test` marker or a filter. Not changed.
+- Admin pages are Arabic-only chrome even when the English toggle is on (the toggle shows "English" and the admin text stays Arabic). Low priority for a single admin.
