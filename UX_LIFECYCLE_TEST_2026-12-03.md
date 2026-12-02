@@ -53,3 +53,10 @@ Hosting note: the Vercel account reachable from the saved browser (n7rawy1984-80
 
 ## Not yet tested (continue)
 Cancel at en route, arrived and in progress; provider release; quote expiry; subscriber overage gate; subscription cancel, renew, expiry, Business; second customer/provider; English-UI audit; out-of-range and zero-provider requests; admin requests/revenue pages.
+
+## Additional findings (12:35 AM, Dec 3)
+
+- **F20 (price inconsistency):** `/provider/plan` shows Starter at "149 AED/month (launch offer)" while `/provider/subscribe`, the pricing page and Stripe checkout all show 249 AED. A provider sees two different prices for the same plan. Needs one source of truth. Status: not fixed, needs a look at where the plan page reads its price.
+- **F21 (billing portal, observed OK):** "إدارة الفواتير" opens the Stripe billing portal (sandbox). It shows Starter 249.00 AED/month, "Charged in USD", next billing Jan 2, 2027, Update and Cancel subscription buttons, invoice $70.50 = AED 249.00. Plan switching buttons (Pro, Business) exist on the subscribe page. Cancel not clicked yet.
+- **F22 (wording):** the subscribe page says "plan switching must be enabled in Stripe billing portal settings". This is an internal/admin sentence shown to providers. Should be removed or reworded.
+- Observation: plan page says "15% commission on premium jobs", subscribe page says "15% above 400 AED". Same rule, two wordings.
