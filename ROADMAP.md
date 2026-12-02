@@ -88,6 +88,8 @@ Subscription billing for all three plan tiers is implemented and functional in T
 
 All four cron schedules are configured in `vercel.json`. The `marketplace-cron` authentication/execution path was verified in production on July 15, 2026; route-specific runtime verification remains tracked in [PROJECT_STATUS.md].
 
+> Draft change (not applied): the two sub-daily crons (`expire-requests`, `marketplace-cron`) move to Supabase pg_cron via migration 060 because Vercel Hobby only allows daily crons. See `supabase/CRON_MIGRATION_NOTES.md`. Until it is applied and merged, the table below shows the current configuration.
+
 | Route | Schedule | Purpose |
 |---|---|---|
 | `/api/ops/expire-requests` | Every 30 minutes | Expire stale open requests; auto-release stuck jobs; clear stuck Stripe events |
