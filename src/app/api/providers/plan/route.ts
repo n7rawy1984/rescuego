@@ -41,6 +41,20 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Only providers can update plan selection' }, { status: 403 })
   }
 
+  // S1: a provider with a live Stripe subscription must cancel it in the billing
+  // portal first, otherwise app state says PPJ while Stripe keeps charging.
+  const { data: current } = await admin
+    .from('providers')
+    .select('stripe_subscription_id')
+    .eq('id', user.id)
+    .single()
+  if (current?.stripe_subscription_id) {
+    return NextResponse.json(
+      { error: 'Cancel your active subscription in the billing portal first.' },
+      { status: 409 }
+    )
+  }
+
   const { error } = await admin
     .from('providers')
     .update({ plan: parsed.data.plan })

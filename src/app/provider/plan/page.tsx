@@ -93,9 +93,9 @@ export default async function ProviderPlanPage() {
                   </p>
                 ) : planDetails ? (
                   <p className="mt-1 text-sm text-slate-500">
-                    {planDetails.promo_price_aed && LAUNCH_PROMO
-                      ? t('monthlyPromoPrice', { price: planDetails.promo_price_aed })
-                      : t('monthlyPrice', { price: planDetails.price_aed })}
+                    {/* Always show the price Stripe actually charges (price_aed). The promo
+                        price was shown here but never charged (F20). */}
+                    {t('monthlyPrice', { price: planDetails.price_aed })}
                   </p>
                 ) : null}
               </div>
