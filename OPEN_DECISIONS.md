@@ -22,3 +22,13 @@ Error on every preview: "Hobby accounts are limited to daily cron jobs. This cro
 - `vercel.json` has 4 crons: `expire-requests` every 30 min (sub-daily), `marketplace-cron` every minute (sub-daily), `monthly-allowance-reset` daily, `weekly-sla-reset` weekly. Two of them are sub-daily.
 - `main` has the same `vercel.json`. It has not changed since 2026-06-09 (dispatch engine commit). So main deploys fail the same way on Hobby. Medo should check in Vercel whether the last green production deploy is older than June 9, 2026. If so, production may be running code without the marketplace cron (selection expiry, SLA release, PPJ payment timeout), which matches the odd selection-expiry behaviour seen in the live test (F-expiry).
 - Options for Medo: (a) upgrade the Vercel team to Pro (crons allowed every minute); (b) change the two crons to daily (marketplace features then run once a day, too slow for a 10 minute selection window); (c) keep Vercel crons for daily jobs and move the per-minute work to Supabase pg_cron or an external scheduler calling the ops routes with the secret. Not changed. Needs his decision before any merge.
+
+### Vercel plan timeline (facts from Medo's phone screenshots and git)
+- Jun 5 and Jun 9, 2026: the sub-daily crons were added to `vercel.json`.
+- Jun 6, 2026: Vercel invoices show Pro $20 paid (and a $0 paid line).
+- Jul 7, 2026: "Infrastructure usage & Vercel platform" $20, status Refunded. No invoice after Jul 7.
+- Jul 21 and Jul 24, 2026: production deploys 7e07671 and 0970491 are Ready (same crons in the file).
+- Aug 8, 2026: 5 docs-only commits on main. No Ready production deploy visible for them (list may be filtered).
+- Dec 2-3, 2026: all 8 preview builds fail with "Hobby accounts are limited to daily cron jobs".
+- Not confirmed (guess): Pro ended after the July refund and the team is now Hobby. The Jul 21/24 deploys may have gone through in a grace period. Check team Settings > Billing for the current plan name, and project Settings > Cron Jobs for whether the 4 crons are active and their last run times.
+- Why it matters: if crons are not running, selection expiry, SLA release and PPJ payment timeout run only on user actions, not on schedule. Code on prod is current (only docs changed after Jul 24).
