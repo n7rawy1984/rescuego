@@ -60,3 +60,16 @@ Cancel at en route, arrived and in progress; provider release; quote expiry; sub
 - **F21 (billing portal, observed OK):** "إدارة الفواتير" opens the Stripe billing portal (sandbox). It shows Starter 249.00 AED/month, "Charged in USD", next billing Jan 2, 2027, Update and Cancel subscription buttons, invoice $70.50 = AED 249.00. Plan switching buttons (Pro, Business) exist on the subscribe page. Cancel not clicked yet.
 - **F22 (wording):** the subscribe page says "plan switching must be enabled in Stripe billing portal settings". This is an internal/admin sentence shown to providers. Should be removed or reworded.
 - Observation: plan page says "15% commission on premium jobs", subscribe page says "15% above 400 AED". Same rule, two wordings.
+
+## Code security audit pass 1 (12:50 AM)
+
+Checked and OK:
+- Ops/cron routes all go through `authorizeOpsRequest`: fail-closed on a missing secret, constant-time compare, Vercel CRON_SECRET must be 32+ chars.
+- Stripe webhook verifies the signature and is idempotent per event id (processing / processed / failed states).
+- Checkout route: needs a logged-in user, user id must equal provider_id, role must be provider, rate limited 10/hour, rejected and suspended providers blocked.
+- RLS: the provider self-UPDATE policy was dropped in migration 003, so providers cannot edit their own plan, status or credits from the browser.
+- `dangerouslySetInnerHTML` is used only for static JSON-LD built with JSON.stringify of fixed objects. No user input reaches it.
+
+Findings:
+- **S1 (low to medium):** `POST /api/providers/plan` sets `providers.plan = 'pay_per_job'` for any provider with no check for an active Stripe subscription. A subscriber can flip to PPJ locally while Stripe keeps charging, leaving billing and app state out of sync (and the credit card/limits would show the PPJ view). Proposed fix: reject (409) when `stripe_subscription_id` is active, and send the provider to the billing portal to cancel. Not fixed yet. This changes behaviour, so it goes to Medo only if he wants a different rule.
+- Note: migration 057 contains the text "approved design, do not reopen". That is a claim written in a repo file, not Medo's approval. Treat the accounting semantics as still open to his review.
