@@ -689,7 +689,7 @@ export default async function ProviderDashboardPage({
               )}
 
               {/* PPJ RECOVERY CREDITS */}
-              {provider.plan === 'pay_per_job' && (provider.ppj_recovery_credits ?? 0) > 0 && (
+              {(provider.ppj_recovery_credits ?? 0) > 0 && (
                 <Card className="mb-6 border-green-200 bg-green-50 shadow-sm">
                   <CardBody>
                     <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
@@ -700,10 +700,10 @@ export default async function ProviderDashboardPage({
                             : t('multipleRecoveryCredits', { count: provider.ppj_recovery_credits! })}
                         </h2>
                         <p className="mt-1 text-sm text-green-800">
-                          {t('recoveryCreditsDesc')}
+                          {provider.plan === 'pay_per_job' ? t('recoveryCreditsDesc') : t('recoveryCreditsKeptDesc')}
                         </p>
                         <p className="mt-1 text-xs text-green-700">
-                          {t('nextPpjCredit')}
+                          {provider.plan === 'pay_per_job' ? t('nextPpjCredit') : t('recoveryCreditsKeptNote')}
                         </p>
                       </div>
                       <Badge variant="success" className="w-fit">

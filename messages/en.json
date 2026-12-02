@@ -1010,6 +1010,8 @@
       "multipleRecoveryCredits": "{count} recovery credits available",
       "recoveryCreditsDesc": "Your next eligible Pay Per Job request can use a restored recovery credit.",
       "nextPpjCredit": "Credits are applied automatically when you accept a request.",
+      "recoveryCreditsKeptDesc": "Your recovery credits are saved while you are on a monthly plan.",
+      "recoveryCreditsKeptNote": "They are not used while you are subscribed. They apply again if you return to Pay Per Job.",
       "creditCount": "{count} credit",
       "creditCountPlural": "{count} credits",
       "paymentFinalizingTitle": "Finalizing payment assignment",
