@@ -8,3 +8,6 @@ Respect existing intents: mandatory GPS (anti-scam), no email verification, cust
 4. **Stripe checkout currency.** Force AED, or leave USD/AED choice.
 5. **Provider rating display for new providers.** Show "new" instead of 5.0?
 6. **Customer wording on cancel.** Approve exact Arabic text for the cancel dialog and the "no fee" lines.
+
+## Starter launch price (F20)
+The plan page showed a promo of 149 AED/month, but Stripe charges 249 AED. Branch `fix/plan-price-and-ppj-downgrade` shows 249 (what is really charged). If you want the 149 launch offer, the Stripe Starter price must be changed to 149 first, then the page can show it again. Your decision.
