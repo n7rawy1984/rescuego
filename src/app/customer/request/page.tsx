@@ -622,7 +622,7 @@ export default function RequestPage() {
         : isPendingPayment
           ? t('awaitingPaymentDesc')
           : visibleRequest.status === 'accepted'
-            ? t('providerAcceptedDesc')
+            ? (PILOT_MODE ? t('pilot_acceptedDesc') : t('providerAcceptedDesc'))
             : visibleRequest.status === 'en_route'
               ? t('providerEnRouteDesc')
               : visibleRequest.status === 'arrived'
@@ -650,7 +650,7 @@ export default function RequestPage() {
                     : isPendingPayment ? t('awaitingPaymentBadge')
                     : visibleRequest.status === 'en_route' ? t('providerOnWay')
                     : visibleRequest.status === 'arrived' ? t('providerArrivedBadge')
-                    : t('providerAssigned')}
+                    : (PILOT_MODE ? t('pilot_assigned') : t('providerAssigned'))}
                 </div>
                 <h2 className="text-2xl font-semibold text-slate-950">{title}</h2>
                 <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-500">{description}</p>
@@ -733,23 +733,23 @@ export default function RequestPage() {
                 <div className="flex items-start gap-3">
                   <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#1D9E75] text-xs font-bold text-white">1</div>
                   <div>
-                    <p className="text-sm font-semibold text-slate-800">{t('step1Title')}</p>
-                    <p className="text-xs text-slate-500">{isOpen ? t('step1Desc') : t('step1DescAnswered')}</p>
+                    <p className="text-sm font-semibold text-slate-800">{PILOT_MODE ? t('pilot_step1Title') : t('step1Title')}</p>
+                    <p className="text-xs text-slate-500">{PILOT_MODE ? (isOpen ? t('pilot_step1Desc') : t('pilot_step1DescAnswered')) : (isOpen ? t('step1Desc') : t('step1DescAnswered'))}</p>
                   </div>
                 </div>
                 <div className="flex items-start gap-3">
                   <div className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ${['accepted','en_route','arrived','in_progress'].includes(visibleRequest.status) ? 'bg-[#1D9E75] text-white' : 'bg-slate-200 text-slate-500'}`}>2</div>
                   <div>
-                    <p className="text-sm font-semibold text-slate-800">{t('step2Title')}</p>
-                    <p className="text-xs text-slate-500">{t('step2Desc')}</p>
+                    <p className="text-sm font-semibold text-slate-800">{PILOT_MODE ? t('pilot_step2Title') : t('step2Title')}</p>
+                    <p className="text-xs text-slate-500">{PILOT_MODE ? t('pilot_step2Desc') : t('step2Desc')}</p>
                   </div>
                 </div>
                 <div className="flex items-start gap-3">
                   <div className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ${['en_route','arrived','in_progress'].includes(visibleRequest.status) ? 'bg-[#1D9E75] text-white' : 'bg-slate-200 text-slate-500'}`}>3</div>
                   <div>
-                    <p className="text-sm font-semibold text-slate-800">{t('step3Title')}</p>
+                    <p className="text-sm font-semibold text-slate-800">{PILOT_MODE ? t('pilot_step3Title') : t('step3Title')}</p>
                     <p className="text-xs text-slate-500">
-                      {visibleRequest.status === 'arrived' ? t('step3DescArrived') : visibleRequest.status === 'en_route' ? t('step3DescEnRoute') : t('step3DescDefault')}
+                      {PILOT_MODE ? (visibleRequest.status === 'arrived' ? t('pilot_step3DescArrived') : visibleRequest.status === 'en_route' ? t('pilot_step3DescEnRoute') : t('pilot_step3DescDefault')) : (visibleRequest.status === 'arrived' ? t('step3DescArrived') : visibleRequest.status === 'en_route' ? t('step3DescEnRoute') : t('step3DescDefault'))}
                     </p>
                   </div>
                 </div>
