@@ -33,6 +33,7 @@ const contentSecurityPolicy = [
     "'unsafe-inline'",
     'https://js.stripe.com',
     'https://static.cloudflareinsights.com',
+    'https://challenges.cloudflare.com',
   ].join(' '),
   [
     "style-src",
@@ -67,12 +68,14 @@ const contentSecurityPolicy = [
     'https://*.ingest.us.sentry.io',
     'https://*.ingest.de.sentry.io',
     'https://cloudflareinsights.com',
+    'https://challenges.cloudflare.com',
   ].filter(Boolean).join(' '),
   [
     "frame-src",
     'https://js.stripe.com',
     'https://hooks.stripe.com',
     'https://checkout.stripe.com',
+    'https://challenges.cloudflare.com',
   ].join(' '),
   "form-action 'self' https://checkout.stripe.com",
   "worker-src 'self' blob:",
