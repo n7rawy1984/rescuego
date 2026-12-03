@@ -147,7 +147,7 @@ export default async function CustomerHistoryPage() {
                     <div key={req.id} className="flex flex-col gap-4 px-5 py-5 transition-colors hover:bg-slate-50/80 sm:flex-row sm:items-start sm:justify-between sm:px-6">
                       <div className="min-w-0 flex-1">
                         <div className="flex items-start gap-3">
-                          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#E1F5EE] text-[#0F6E56]">
+                          <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${req.status === 'cancelled' || req.status === 'expired' ? 'bg-slate-100 text-slate-500' : 'bg-[#E1F5EE] text-[#0F6E56]'}`}>
                             {req.status === 'cancelled' || req.status === 'expired' ? (
                               <XCircle className="h-5 w-5" aria-hidden="true" />
                             ) : req.status === 'completed' ? (
