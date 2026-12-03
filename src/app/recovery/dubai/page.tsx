@@ -27,7 +27,7 @@ export default function DubaiPage() {
     <>
       <Navbar />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(dubaiSchema) }} />
-      <main className="pt-16">
+      <main className="pt-16" dir="ltr" lang="en">
         <section className="bg-slate-950 text-white px-4 py-20">
           <div className="max-w-4xl mx-auto">
             <h1 className="text-3xl md:text-5xl font-bold mb-4">Roadside Recovery Dubai — Fast &amp; Trusted</h1>
