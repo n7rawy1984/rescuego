@@ -41,7 +41,7 @@ export default function DubaiPage() {
             <h2 className="text-2xl font-bold text-slate-900 mb-6">Roadside Recovery Services in Dubai</h2>
             <p className="text-slate-600 leading-relaxed mb-8">Dubai&apos;s fast-paced roads demand quick, reliable roadside assistance. Whether you&apos;re stuck on Sheikh Zayed Road, the Al Khail Road, or inside a mall parking lot, RescueGo connects you to a nearby, Emirates ID-verified provider within minutes. Services include tow trucks, battery jump start, flat tire change, and more.</p>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-              {[["🔧",'Flat Tire','80–200 AED'],['⚡','Battery Jump','100–250 AED'],['🚛','Tow Truck','200–800 AED'],['🔍','Other','150–500 AED']].map(([icon, label, price]) => (
+              {[["🔧",'Flat Tire','Price from provider quotes'],['⚡','Battery Jump','Price from provider quotes'],['🚛','Tow Truck','Price from provider quotes'],['🔍','Other','Price from provider quotes']].map(([icon, label, price]) => (
                 <div key={label} className="bg-slate-50 rounded-xl p-4 border border-slate-200 text-center">
                   <div className="text-3xl mb-2">{icon}</div>
                   <div className="font-semibold text-slate-800">{label}</div>

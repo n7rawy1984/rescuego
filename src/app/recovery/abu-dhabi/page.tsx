@@ -30,7 +30,7 @@ export default function AbuDhabiPage() {
             <h2 className="text-2xl font-bold text-slate-900 mb-6">Roadside Assistance Services in Abu Dhabi</h2>
             <p className="text-slate-600 leading-relaxed mb-8">Abu Dhabi&apos;s wide highways and long inter-emirate routes mean breakdowns can happen far from help. RescueGo ensures a verified provider reaches you quickly whether you&apos;re in the city centre, Al Reem Island, or on the way to Al Ain.</p>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-              {[["🔧",'Flat Tire','80–200 AED'],['⚡','Battery Jump','100–250 AED'],['🚛','Tow Truck','200–800 AED'],['🔍','Other','150–500 AED']].map(([icon, label, price]) => (
+              {[["🔧",'Flat Tire','Price from provider quotes'],['⚡','Battery Jump','Price from provider quotes'],['🚛','Tow Truck','Price from provider quotes'],['🔍','Other','Price from provider quotes']].map(([icon, label, price]) => (
                 <div key={label} className="bg-slate-50 rounded-xl p-4 border border-slate-200 text-center">
                   <div className="text-3xl mb-2">{icon}</div>
                   <div className="font-semibold text-slate-800">{label}</div>
