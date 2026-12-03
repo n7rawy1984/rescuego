@@ -1,5 +1,6 @@
 import { BriefcaseBusiness, CreditCard, TrendingUp, WalletCards } from 'lucide-react'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
+import { formatAed } from '@/lib/currency'
 
 type Props = {
   jobsThisMonth: number
@@ -19,6 +20,7 @@ export default function ProviderStatsGrid({
   totalEarnings,
 }: Props) {
   const t = useTranslations('components.providerStatsGrid')
+  const locale = useLocale()
 
   return (
     <div className="mb-6 grid w-full grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -81,7 +83,7 @@ export default function ProviderStatsGrid({
               {t('earningsFromLastTenJobs')}
             </p>
             <p className="mt-2 text-2xl font-semibold text-[#0F6E56]">
-              {totalEarnings > 0 ? `${totalEarnings.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ',')} AED` : '—'}
+              {totalEarnings > 0 ? formatAed(totalEarnings.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ','), locale) : '—'}
             </p>
             {totalEarnings === 0 ? (
               <p className="mt-1 text-xs text-[#0F6E56]/70">
