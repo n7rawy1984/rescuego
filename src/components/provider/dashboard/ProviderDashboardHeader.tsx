@@ -1,4 +1,5 @@
-import { getTranslations } from 'next-intl/server'
+import { getLocale, getTranslations } from 'next-intl/server'
+import { getProviderStatusLabel } from '@/lib/utils'
 import { ShieldCheck, Star } from 'lucide-react'
 import Link from 'next/link'
 import type { ProviderStatus } from '@/types'
@@ -21,6 +22,7 @@ export default async function ProviderDashboardHeader({
   verified,
 }: Props) {
   const t = await getTranslations('components.providerDashboardHeader')
+  const locale = await getLocale()
   const roundedRating = Math.round(rating)
 
   return (
@@ -48,7 +50,7 @@ export default async function ProviderDashboardHeader({
                   : 'bg-[#FAEEDA] text-amber-800'
             }`}
           >
-            {status}
+            {getProviderStatusLabel(status, locale)}
           </span>
           <Link
             href="/provider/plan"

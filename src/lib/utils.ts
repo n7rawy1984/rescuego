@@ -39,7 +39,10 @@ export function getPlanLabel(plan: ProviderPlan, locale?: string): string {
     business: 'Business',
     pay_per_job: 'Pay Per Job',
   }
-  if (locale === 'ar' && plan === 'pay_per_job') return 'الدفع لكل مهمة'
+  if (locale === 'ar') {
+    const ar: Record<ProviderPlan, string> = { starter: 'ستارتر', pro: 'برو', business: 'بيزنس', pay_per_job: 'الدفع لكل مهمة' }
+    return ar[plan]
+  }
   return labels[plan]
 }
 
@@ -85,4 +88,10 @@ export function getPayPerJobFee(distanceMeters: number): number {
 
 export function dateLocale(locale?: string): string {
   return locale === 'ar' ? 'ar-AE-u-nu-latn' : 'en-AE'
+}
+
+export function getProviderStatusLabel(status: string, locale?: string): string {
+  if (locale !== 'ar') return status.charAt(0).toUpperCase() + status.slice(1)
+  const ar: Record<string, string> = { active: 'نشط', pending: 'قيد المراجعة', suspended: 'موقوف', rejected: 'مرفوض' }
+  return ar[status] ?? status
 }
