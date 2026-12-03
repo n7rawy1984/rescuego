@@ -6,7 +6,6 @@ import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
 import Button from '@/components/ui/Button'
 import Input from '@/components/ui/Input'
-import { ShieldCheck } from 'lucide-react'
 
 export default function RegisterPage() {
   const t = useTranslations('auth.register')
@@ -83,12 +82,6 @@ export default function RegisterPage() {
           <p className="mt-2 text-sm leading-6 text-slate-500">{t('subtitle')}</p>
         </div>
         <div className="rounded-3xl border border-[#DDE7EE] bg-white p-6 shadow-xl shadow-slate-200/60 sm:p-8">
-          <div className="mb-5 rounded-2xl border border-[#9FE1CB] bg-[#E1F5EE] p-4 text-sm text-[#0F6E56]">
-            <div className="flex items-start gap-3">
-              <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
-              <p>{t('success')}</p> {/* TODO: i18n */}
-            </div>
-          </div>
           <form onSubmit={handleSubmit} className="flex flex-col gap-4">
             <Input id="name" label={t('name')} value={form.name} onChange={e => update('name', e.target.value)} required placeholder={t('namePlaceholder')} />
             <Input id="phone" type="tel" label={t('phone')} value={form.phone} onChange={e => update('phone', e.target.value)} required placeholder={t('phonePlaceholder')} />

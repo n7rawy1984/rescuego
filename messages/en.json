@@ -56,7 +56,7 @@
       "subscribeTo": "Subscribe to {plan}",
       "currentlyOn": "You are currently on {plan}.",
       "selectedUpgradeOption": "You selected {plan} as your upgrade option. Complete the change in Stripe Billing to activate {plan}.",
-      "stripeManagedNotice": "Subscription upgrades are securely managed through Stripe. Plan switching must be enabled in Stripe Billing Portal settings.",
+      "stripeManagedNotice": "Subscription upgrades and cancellation are securely managed through Stripe.",
       "webhookUpdateNotice": "If you just changed plans in Stripe, it may take a moment for the webhook to update your RescueGo account.",
       "staleUpgradeTargetRemoved": "Your subscription page has been refreshed to remove a stale upgrade target.",
       "popular": "Popular",

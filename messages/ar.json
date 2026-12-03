@@ -56,7 +56,7 @@
       "subscribeTo": "اشترك في {plan}",
       "currentlyOn": "أنت حالياً على {plan}.",
       "selectedUpgradeOption": "لقد اخترت {plan} كخيار ترقية. أكمل التغيير في فوترة Stripe لتفعيل {plan}.",
-      "stripeManagedNotice": "تتم إدارة ترقيات الاشتراك بأمان عبر Stripe. يجب تفعيل تبديل الخطط في إعدادات بوابة فوترة Stripe.",
+      "stripeManagedNotice": "تتم إدارة ترقيات الاشتراك وإلغاؤه بأمان عبر Stripe.",
       "webhookUpdateNotice": "إذا كنت قد غيرت الخطط للتو في Stripe، فقد يستغرق تحديث حساب RescueGo الخاص بك عبر webhook لحظة.",
       "staleUpgradeTargetRemoved": "تم تحديث صفحة اشتراكك لإزالة هدف ترقية قديم.",
       "popular": "شائع",
