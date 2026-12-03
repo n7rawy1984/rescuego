@@ -31,7 +31,10 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
-  const rateLimit = await checkRateLimitAsync(`provider-location:${user.id}`, 20, 60 * 60 * 1000, 'provider_location_update')
+  // Raised from 20 to 40/hour: the online heartbeat posts every 3 minutes
+  // (~20/hour) to keep the dispatch location fresh against the 5-minute
+  // staleness gate, and manual refreshes need headroom on top.
+  const rateLimit = await checkRateLimitAsync(`provider-location:${user.id}`, 40, 60 * 60 * 1000, 'provider_location_update')
   if (!rateLimit.allowed) {
     return NextResponse.json({ error: 'Too many location updates. Please wait before trying again.' }, { status: 429 })
   }

@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { Power, Radio, RefreshCw, Wifi, WifiOff } from 'lucide-react'
@@ -12,6 +12,10 @@ import type { ProviderPlan, ProviderStatus } from '@/types'
 
 const MIN_UPDATE_INTERVAL_MS = 2 * 60 * 1000
 const MIN_MOVEMENT_METERS = 250
+// Keep the dispatch location younger than the feed's 5-minute staleness gate
+// (get_nearby_open_requests hides providers whose location is older). Without
+// this heartbeat an online provider silently stops receiving requests.
+const HEARTBEAT_INTERVAL_MS = 3 * 60 * 1000
 
 type Props = {
   providerStatus: ProviderStatus
@@ -64,10 +68,49 @@ export default function ProviderAvailabilityToggle({
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
   const [locationPermissionDenied, setLocationPermissionDenied] = useState(false)
+  const [heartbeatBlocked, setHeartbeatBlocked] = useState(false)
   const [showReleaseDialog, setShowReleaseDialog] = useState(false)
   const [releaseLoading, setReleaseLoading] = useState(false)
 
   const disabled = providerStatus !== 'active'
+
+  // Heartbeat: while online (and only while this page is open), re-post the
+  // current position every HEARTBEAT_INTERVAL_MS. Silent on success, stops on
+  // permission denial, ignores transient failures until the next beat.
+  useEffect(() => {
+    if (!online || disabled || heartbeatBlocked) return
+    let stopped = false
+
+    async function beat() {
+      try {
+        const coords = await getBrowserLocation()
+        const res = await fetch('/api/provider/location', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ online: true, coords }),
+        })
+        if (!res.ok || stopped) return
+        const data = await res.json().catch(() => null) as LocationResponse | null
+        setUpdatedAt(data?.updated_at ?? new Date().toISOString())
+        setLastCoords(coords)
+        setLastUpdateMs(Date.now())
+      } catch (caught) {
+        const message = caught instanceof Error ? caught.message : ''
+        if (message === t('locationPermissionDenied')) {
+          setHeartbeatBlocked(true)
+          setLocationPermissionDenied(true)
+          setError(message)
+        }
+      }
+    }
+
+    const id = window.setInterval(beat, HEARTBEAT_INTERVAL_MS)
+    return () => {
+      stopped = true
+      window.clearInterval(id)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [online, disabled, heartbeatBlocked])
 
   function getBrowserLocation(): Promise<Coordinates> {
     return new Promise((resolve, reject) => {
@@ -129,6 +172,7 @@ export default function ProviderAvailabilityToggle({
       }
 
       setOnline(true)
+      setHeartbeatBlocked(false)
       setUpdatedAt(data?.updated_at ?? new Date().toISOString())
       setLastCoords(coords)
       setLastUpdateMs(now)

@@ -306,8 +306,8 @@
       "description": "Manage availability, active jobs, nearby requests, and account readiness from one dashboard.",
       "trustedPartner": "Trusted Partner",
       "yourRating": "Your rating",
-      "firstReviewsDescription": "Complete your first jobs to start building customer reviews."
-      "newProvider": "New provider",
+      "firstReviewsDescription": "Complete your first jobs to start building customer reviews.",
+      "newProvider": "New provider"
     },
     "providerRecentActivity": {
       "title": "Recent Activity",

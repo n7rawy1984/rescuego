@@ -8,12 +8,6 @@ import { checkRateLimitAsync } from '@/lib/rate-limit'
 import { SUBSCRIPTION_PLANS } from '@/types'
 import type { ProviderPlan } from '@/types'
 
-const PLAN_PRICE_IDS: Record<Exclude<ProviderPlan, 'pay_per_job'>, string | undefined> = {
-  starter: process.env.NEXT_PUBLIC_STRIPE_STARTER_PRICE_ID ?? '',
-  pro: process.env.NEXT_PUBLIC_STRIPE_PRO_PRICE_ID ?? '',
-  business: process.env.NEXT_PUBLIC_STRIPE_BUSINESS_PRICE_ID ?? '',
-}
-
 type SubscriptionPlan = Exclude<ProviderPlan, 'pay_per_job'>
 
 const SUBSCRIPTION_PLAN_IDS = SUBSCRIPTION_PLANS
@@ -51,8 +45,11 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Invalid plan' }, { status: 400 })
   }
 
-  const priceId = PLAN_PRICE_IDS[plan]
-  if (!priceId) {
+  // F4: bill in AED with an inline price instead of the env price IDs,
+  // whose Stripe Price objects were created in USD and made checkout show
+  // dollars. Amounts come from SUBSCRIPTION_PLANS (249/449/849 AED monthly).
+  const planConfig = SUBSCRIPTION_PLANS.find((p) => p.id === plan)
+  if (!planConfig) {
     logger.error({
       event: 'subscription_checkout_price_missing',
       provider_id,
@@ -188,7 +185,17 @@ export async function POST(req: NextRequest) {
       customer: customerId,
       mode: 'subscription',
       payment_method_types: ['card'],
-      line_items: [{ price: priceId, quantity: 1 }],
+      line_items: [
+        {
+          price_data: {
+            currency: 'aed',
+            unit_amount: planConfig.price_aed * 100,
+            recurring: { interval: 'month' },
+            product_data: { name: `RescueGo ${planConfig.name} plan (monthly)` },
+          },
+          quantity: 1,
+        },
+      ],
       subscription_data: { metadata: { plan, provider_id } },
       success_url: `${getAppUrl()}/provider/dashboard?success=1`,
       cancel_url: `${getAppUrl()}/provider/register`,
