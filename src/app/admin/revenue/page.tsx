@@ -95,7 +95,13 @@ export default async function AdminRevenuePage() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
+            <Card className="border-[#9FE1CB] bg-[#E1F5EE] shadow-sm">
+              <CardBody className="min-h-28">
+                <div className="text-3xl font-bold text-[#0F6E56]">{t('amountAed', { amount: (totalCommissions + totalPPJRevenue).toFixed(2) })}</div>
+                <div className="text-sm font-medium text-[#0F6E56]">{t('totalPlatformRevenue')}</div>
+              </CardBody>
+            </Card>
             <Card className="border-slate-200 shadow-sm">
               <CardBody className="min-h-28">
                 <div className="text-2xl font-bold text-green-600">{t('amountAed', { amount: (totalPaid / 100).toFixed(2) })}</div>

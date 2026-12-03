@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
-import { CheckCircle2, Circle, ShieldCheck } from 'lucide-react'
+import { CheckCircle2, Circle } from 'lucide-react'
 import { Card, CardBody, CardHeader } from '@/components/ui/Card'
 import Badge from '@/components/ui/Badge'
 import { getProviderOnboardingState } from '@/lib/provider-onboarding'
@@ -79,17 +79,8 @@ export default function ProviderOnboardingChecklist({
   const primaryItem = incompleteItems[0]
   const progressPct = Math.round((completedCount / items.length) * 100)
 
-  if (status === 'active' && incompleteItems.length === 0) {
-    return (
-      <div className="mb-4 flex items-center justify-between gap-3 rounded-xl border border-green-200 bg-green-50 px-4 py-2.5">
-        <div className="flex min-w-0 items-center gap-2.5">
-          <ShieldCheck className="h-4 w-4 shrink-0 text-green-700" aria-hidden="true" />
-          <p className="truncate text-sm font-medium text-green-900">{t('accountReadyTitle')}</p>
-        </div>
-        {verifiedBadge ? <Badge variant="success">{t('trustedRecoveryPartner')}</Badge> : null}
-      </div>
-    )
-  }
+  // Fully ready: the header already shows the Active and trusted-partner chips, so no extra banner.
+  if (status === 'active' && incompleteItems.length === 0) return null
 
   return (
     <Card className="mb-6 overflow-hidden shadow-sm shadow-slate-200/70">

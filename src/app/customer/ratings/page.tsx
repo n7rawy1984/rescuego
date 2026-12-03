@@ -1,4 +1,5 @@
 import { redirect } from 'next/navigation'
+import { formatAed } from '@/lib/currency'
 import { getLocale, getTranslations } from 'next-intl/server'
 import Navbar from '@/components/layout/Navbar'
 import { createAdminClient } from '@/lib/supabase/admin'
@@ -111,7 +112,7 @@ export default async function CustomerRatingsPage() {
                             <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
                             <span className="break-words">
                               {job.requests?.location_address ?? t('locationUnavailable')}
-                              {job.requests?.final_price ? ` - ${job.requests.final_price} AED` : ''}
+                              {job.requests?.final_price ? ` - ${formatAed(job.requests.final_price, locale)}` : ''}
                             </span>
                           </p>
                         </div>

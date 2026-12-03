@@ -1,4 +1,6 @@
 'use client'
+import { PILOT_MODE } from '@/lib/pilot'
+import { formatAed } from '@/lib/currency'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { BatteryCharging, CheckCircle2, Clock3, HelpCircle, History, LocateFixed, MapPin, PhoneCall, ShieldCheck, Truck, Wrench } from 'lucide-react'
@@ -71,6 +73,7 @@ type CompletedUnratedRequest = {
 
 export default function RequestPage() {
   const [step, setStep] = useState(1)
+  const [requestExpired, setRequestExpired] = useState(false)
   const [problemType, setProblemType] = useState<ProblemType | null>(null)
   const [phone, setPhone] = useState('')
   const [address, setAddress] = useState('')
@@ -146,11 +149,11 @@ export default function RequestPage() {
         setStatusMessage(t('providerReassigned'))
       }
       assignedRequestRef.current = nextActiveRequest?.accepted_by ? nextActiveRequest.id : null
-      setCompletedUnratedRequest(activeData?.completed_unrated_request ?? null)
+      setCompletedUnratedRequest(PILOT_MODE ? null : (activeData?.completed_unrated_request ?? null))
       setActiveRequest(nextActiveRequest)
       setRequestId(nextActiveRequest?.id ?? '')
       setLateCancellations24h(activeData?.late_cancellations_24h ?? 0)
-      setUnratedJobsCount(activeData?.unrated_jobs_count ?? 0)
+      setUnratedJobsCount(PILOT_MODE ? 0 : (activeData?.unrated_jobs_count ?? 0))
       if (activeData?.customer_phone) setPhone(activeData.customer_phone)
       setInitialRequestError('')
     } finally {
@@ -227,6 +230,7 @@ export default function RequestPage() {
           const updated = payload.new as Record<string, unknown>
           const newStatus = updated.status as RequestStatus | undefined
           if (!newStatus) return
+          if (newStatus === 'expired') setRequestExpired(true)
           if (newStatus === 'cancelled' || newStatus === 'expired' || newStatus === 'completed') {
             void loadRequestState().catch(() => undefined)
             return
@@ -369,6 +373,7 @@ export default function RequestPage() {
     setLoading(true)
     setError('')
     justCancelledRef.current = false
+    setRequestExpired(false)
 
     try {
       const res = await fetch('/api/requests', {
@@ -577,7 +582,7 @@ export default function RequestPage() {
                 </p>
                 <p className="mt-1 text-sm text-slate-500">
                   {completedUnratedRequest.request.location_address ?? t('locationUnavailable')}
-                  {completedUnratedRequest.request.final_price ? ` - ${completedUnratedRequest.request.final_price} AED` : ''}
+                  {completedUnratedRequest.request.final_price ? ` - ${formatAed(completedUnratedRequest.request.final_price, locale)}` : ''}
                 </p>
               </div>
               <RatingForm
@@ -611,13 +616,13 @@ export default function RequestPage() {
             ? t('providerAcceptedTitle')
             : t('serviceInProgress')
     const description = isOpen
-      ? t('requestLive')
+      ? (PILOT_MODE ? t('pilotRequestLive') : t('requestLive'))
       : isQuoted
         ? t('selectBestQuote')
         : isPendingPayment
           ? t('awaitingPaymentDesc')
           : visibleRequest.status === 'accepted'
-            ? t('providerAcceptedDesc')
+            ? (PILOT_MODE ? t('pilot_acceptedDesc') : t('providerAcceptedDesc'))
             : visibleRequest.status === 'en_route'
               ? t('providerEnRouteDesc')
               : visibleRequest.status === 'arrived'
@@ -640,12 +645,12 @@ export default function RequestPage() {
                 </div>
                 <div className="mx-auto mb-3 inline-flex items-center gap-2 rounded-full bg-[#E1F5EE] px-3 py-1 text-xs font-semibold text-[#0F6E56]">
                   <span className="h-2 w-2 rounded-full bg-[#1D9E75]" aria-hidden="true" />
-                  {isOpen ? t('searchingProvider')
+                  {isOpen ? (PILOT_MODE ? t('pilotTracking') : t('searchingProvider'))
                     : isQuoted ? t('quotesAvailable')
                     : isPendingPayment ? t('awaitingPaymentBadge')
                     : visibleRequest.status === 'en_route' ? t('providerOnWay')
                     : visibleRequest.status === 'arrived' ? t('providerArrivedBadge')
-                    : t('providerAssigned')}
+                    : (PILOT_MODE ? t('pilot_assigned') : t('providerAssigned'))}
                 </div>
                 <h2 className="text-2xl font-semibold text-slate-950">{title}</h2>
                 <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-500">{description}</p>
@@ -694,13 +699,13 @@ export default function RequestPage() {
                 <div className="rounded-2xl border border-[#9FE1CB] bg-[#E1F5EE] p-4 text-start">
                   <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                     <div>
-                      <div className="text-xs font-semibold uppercase tracking-wide text-[#0F6E56]">{t('assignedProvider')}</div>
+                      <div className="text-xs font-semibold uppercase tracking-wide text-[#0F6E56]">{PILOT_MODE ? t('pilotOperatorLabel') : t('assignedProvider')}</div>
                       <div className="mt-1 text-base font-semibold text-slate-950">
-                        {visibleRequest.provider_name ?? t('providerAssignedDefault')}
+                        {PILOT_MODE ? t('pilotOperatorContact') : (visibleRequest.provider_name ?? t('providerAssignedDefault'))}
                       </div>
-                      <p className="mt-1 text-xs text-[#0F6E56]">{t('keepPhoneNearby')}</p>
+                      <p className="mt-1 text-xs text-[#0F6E56]">{PILOT_MODE ? t('pilotKeepPhone') : t('keepPhoneNearby')}</p>
                     </div>
-                    {visibleRequest.provider_phone ? (
+                    {!PILOT_MODE && visibleRequest.provider_phone ? (
                       <a
                         href={`tel:${visibleRequest.provider_phone}`}
                         className="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-[#1D9E75] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#0F6E56] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D9E75] focus-visible:ring-offset-2 sm:w-auto"
@@ -728,26 +733,28 @@ export default function RequestPage() {
                 <div className="flex items-start gap-3">
                   <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#1D9E75] text-xs font-bold text-white">1</div>
                   <div>
-                    <p className="text-sm font-semibold text-slate-800">{t('step1Title')}</p>
-                    <p className="text-xs text-slate-500">{isOpen ? t('step1Desc') : t('step1DescAnswered')}</p>
+                    <p className="text-sm font-semibold text-slate-800">{PILOT_MODE ? t('pilot_step1Title') : t('step1Title')}</p>
+                    <p className="text-xs text-slate-500">{PILOT_MODE ? (isOpen ? t('pilot_step1Desc') : t('pilot_step1DescAnswered')) : (isOpen ? t('step1Desc') : t('step1DescAnswered'))}</p>
                   </div>
                 </div>
                 <div className="flex items-start gap-3">
                   <div className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ${['accepted','en_route','arrived','in_progress'].includes(visibleRequest.status) ? 'bg-[#1D9E75] text-white' : 'bg-slate-200 text-slate-500'}`}>2</div>
                   <div>
-                    <p className="text-sm font-semibold text-slate-800">{t('step2Title')}</p>
-                    <p className="text-xs text-slate-500">{t('step2Desc')}</p>
+                    <p className="text-sm font-semibold text-slate-800">{PILOT_MODE ? t('pilot_step2Title') : t('step2Title')}</p>
+                    <p className="text-xs text-slate-500">{PILOT_MODE ? t('pilot_step2Desc') : t('step2Desc')}</p>
                   </div>
                 </div>
                 <div className="flex items-start gap-3">
                   <div className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ${['en_route','arrived','in_progress'].includes(visibleRequest.status) ? 'bg-[#1D9E75] text-white' : 'bg-slate-200 text-slate-500'}`}>3</div>
                   <div>
-                    <p className="text-sm font-semibold text-slate-800">{t('step3Title')}</p>
+                    <p className="text-sm font-semibold text-slate-800">{PILOT_MODE ? t('pilot_step3Title') : t('step3Title')}</p>
                     <p className="text-xs text-slate-500">
-                      {visibleRequest.status === 'arrived' ? t('step3DescArrived') : visibleRequest.status === 'en_route' ? t('step3DescEnRoute') : t('step3DescDefault')}
+                      {PILOT_MODE ? (visibleRequest.status === 'arrived' ? t('pilot_step3DescArrived') : visibleRequest.status === 'en_route' ? t('pilot_step3DescEnRoute') : t('pilot_step3DescDefault')) : (visibleRequest.status === 'arrived' ? t('step3DescArrived') : visibleRequest.status === 'en_route' ? t('step3DescEnRoute') : t('step3DescDefault'))}
                     </p>
                   </div>
                 </div>
+                {!PILOT_MODE && (
+                  <>
                 <div className="flex items-start gap-3">
                   <div className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ${visibleRequest.status === 'in_progress' ? 'bg-[#1D9E75] text-white' : 'bg-slate-200 text-slate-500'}`}>4</div>
                   <div>
@@ -762,12 +769,14 @@ export default function RequestPage() {
                     <p className="text-xs text-slate-500">{t('step5Desc')}</p>
                   </div>
                 </div>
+                  </>
+                )}
                 </div>
               </div>
 
               <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-start">
                 <p className="text-sm text-amber-800">
-                  <strong>{t('tipLabel')}</strong> {isOpen || isQuoted || isPendingPayment ? t('tip') : t('tipAssigned')}
+                  <strong>{t('tipLabel')}</strong> {PILOT_MODE ? t('pilotKeepPhone') : (isOpen || isQuoted || isPendingPayment ? t('tip') : t('tipAssigned'))}
                 </p>
               </div>
 
@@ -795,7 +804,7 @@ export default function RequestPage() {
                 <p className="mt-2 text-sm leading-6 text-slate-600">
                   {isOpen
                     ? t('cancelDialogOpen')
-                    : visibleRequest.provider_name
+                    : (!PILOT_MODE && visibleRequest.provider_name)
                       ? t('cancelDialogAssigned', { name: visibleRequest.provider_name })
                       : t('cancelDialogAssignedDefault')}
                 </p>
@@ -872,8 +881,8 @@ export default function RequestPage() {
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wide text-[#0F6E56]">{t('pageEyebrow')}</p>
-                <h1 className="mt-1 text-3xl font-semibold tracking-tight text-slate-950">{t('pageTitle')}</h1>
-                <p className="mt-2 max-w-xl text-sm leading-6 text-slate-500">
+                <h1 className="mt-1 text-2xl font-semibold sm:text-3xl tracking-tight text-slate-950">{t('pageTitle')}</h1>
+                <p className="mt-2 hidden max-w-xl text-sm leading-6 text-slate-500 sm:block">
                   {t('pageSubtitle')}
                 </p>
               </div>
@@ -885,7 +894,7 @@ export default function RequestPage() {
                 {t('requestHistory')}
               </Link>
             </div>
-            <div className="mt-5 grid gap-3 sm:grid-cols-3">
+            <div className="mt-5 hidden gap-3 sm:grid sm:grid-cols-3">
               <div className="rounded-2xl border border-slate-100 bg-slate-50 p-4">
                 <ShieldCheck className="h-5 w-5 text-[#1D9E75]" aria-hidden="true" />
                 <p className="mt-2 text-sm font-semibold text-slate-800">{t('verifiedProviders')}</p>
@@ -902,7 +911,7 @@ export default function RequestPage() {
                 <p className="mt-1 text-xs leading-5 text-slate-500">{t('directContactDesc')}</p>
               </div>
             </div>
-            <div className="mt-6 grid gap-2 sm:grid-cols-3" aria-label={`${t('stepLabel')} ${step} ${t('stepOf')} 3`}>
+            <div className="mt-4 grid grid-cols-3 gap-2 sm:mt-6" aria-label={`${t('stepLabel')} ${step} ${t('stepOf')} 3`}>
               {[
                 ['1', t('stepIssue')],
                 ['2', t('stepLocation')],
@@ -931,6 +940,14 @@ export default function RequestPage() {
             </div>
           </div>
 
+          {requestExpired && !visibleRequest && (
+            <div className="mb-4 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-start" role="alert">
+              <p className="text-sm font-semibold text-amber-900">{t('requestExpiredTitle')}</p>
+              <p className="mt-1 text-sm text-amber-800">{t('requestExpiredDesc')}</p>
+              <Button className="mt-3 min-h-11 w-full sm:w-auto" loading={loading} disabled={!problemType || !phone.trim() || !coords} onClick={handleSubmit}>{t('reRequest')}</Button>
+            </div>
+          )}
+
           {step === 1 && (
             <div className="rounded-3xl border border-[#DDE7EE] bg-white p-5 shadow-sm sm:p-6">
               <div className="mb-5">
@@ -944,9 +961,9 @@ export default function RequestPage() {
                     <button
                       key={opt.type}
                       onClick={() => setProblemType(opt.type)}
-                      className={`min-h-32 rounded-2xl border p-5 text-start transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D9E75] ${problemType === opt.type ? 'border-[#1D9E75] bg-[#E1F5EE] shadow-sm' : 'border-slate-200 bg-white hover:border-[#9FE1CB] hover:bg-[#E1F5EE]/30'}`}
+                      className={`min-h-24 rounded-2xl border p-4 text-start sm:min-h-32 sm:p-5 transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D9E75] ${problemType === opt.type ? 'border-[#1D9E75] bg-[#E1F5EE] shadow-sm' : 'border-slate-200 bg-white hover:border-[#9FE1CB] hover:bg-[#E1F5EE]/30'}`}
                     >
-                      <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-[#E1F5EE] text-[#0F6E56]">
+                      <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-[#E1F5EE] text-[#0F6E56] sm:mb-4">
                         <Icon className="h-5 w-5" aria-hidden="true" />
                       </div>
                       <div className="font-semibold text-slate-800">{t(opt.labelKey)}</div>
@@ -955,7 +972,7 @@ export default function RequestPage() {
                   )
                 })}
               </div>
-              {problemType && (
+              {problemType && !PILOT_MODE && (
                 <div className="mt-5 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-800">
                   <p>
                     <strong>{t('pricingLabel')}</strong> {t('pricingInfo')}
@@ -985,7 +1002,7 @@ export default function RequestPage() {
               <p className="-mt-2 text-xs text-slate-500">
                 {t('phoneHint')}
               </p>
-              <div className="rounded-2xl border border-slate-100 bg-slate-50 p-4">
+              <div className={`rounded-2xl border border-slate-100 bg-slate-50 p-4 ${coords ? '' : 'sticky bottom-3 z-10 shadow-lg sm:static sm:shadow-none'}`}>
                 <Button variant="outline" onClick={useMyLocation} loading={locationLoading} className="min-h-11 w-full bg-white">
                   <LocateFixed className="me-2 h-4 w-4" aria-hidden="true" />
                   {t('useMyLocation')}

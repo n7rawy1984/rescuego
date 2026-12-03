@@ -1,4 +1,5 @@
 import { redirect } from 'next/navigation'
+import { formatAed } from '@/lib/currency'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import Navbar from '@/components/layout/Navbar'
@@ -54,7 +55,7 @@ function getJobDisplay(job: HistoryJobRow, t: Awaited<ReturnType<typeof getTrans
       badgeLabel: t('completed'),
       badgeVariant: 'success',
       location,
-      amount: req?.final_price != null ? `${req.final_price} AED` : t('completed'),
+      amount: req?.final_price != null ? formatAed(req.final_price, locale) : t('completed'),
       date: dateStr,
     }
   }
@@ -141,7 +142,7 @@ export default async function ProviderHistoryPage() {
           <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
             <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">{t('statEarnings')}</p>
             <p className="mt-1 text-2xl font-bold text-slate-900">
-              {totalEarnings > 0 ? `${totalEarnings} AED` : '—'}
+              {totalEarnings > 0 ? formatAed(totalEarnings, locale) : '—'}
             </p>
           </div>
           <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm col-span-2 sm:col-span-1">
