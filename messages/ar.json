@@ -1013,6 +1013,8 @@
       "multipleRecoveryCredits": "{count} أرصدة استرداد متاحة",
       "recoveryCreditsDesc": "يمكن لطلب الدفع لكل مهمة المؤهل التالي استخدام رصيد استرداد مستعاد.",
       "nextPpjCredit": "يتم تطبيق الأرصدة تلقائياً عند قبول طلب.",
+      "recoveryCreditsKeptDesc": "أرصدة الاسترداد محفوظة لك أثناء اشتراكك في خطة شهرية.",
+      "recoveryCreditsKeptNote": "لا تُستهلك أثناء الاشتراك، وتُطبَّق من جديد إذا عدت إلى الدفع لكل مهمة.",
       "creditCount": "{count} رصيد",
       "creditCountPlural": "{count} أرصدة",
       "paymentFinalizingTitle": "جاري إنهاء تعيين الدفع",
