@@ -88,7 +88,7 @@ export default async function ProviderRatingsPage() {
         <div className="mb-6">
           <Link
             href="/provider/dashboard"
-            className="inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-700"
+            className="inline-flex min-h-10 items-center gap-1 text-sm text-slate-500 hover:text-slate-700"
           >
             <ChevronLeft className="h-4 w-4 rtl:rotate-180" />
             {ar ? 'العودة إلى لوحة التحكم' : 'Back to dashboard'}
