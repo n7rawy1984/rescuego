@@ -1,11 +1,11 @@
 'use client'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
 import Button from '@/components/ui/Button'
 import Input from '@/components/ui/Input'
-import { CheckCircle2, ShieldCheck } from 'lucide-react'
+import { CheckCircle2, ShieldCheck, Link2Off, Loader2 } from 'lucide-react'
 
 export default function ResetPasswordPage() {
   const t = useTranslations('auth.resetPassword')
@@ -16,6 +16,37 @@ export default function ResetPasswordPage() {
   const [loading, setLoading] = useState(false)
   const [success, setSuccess] = useState(false)
   const [error, setError] = useState('')
+  // The recovery email link only establishes a session in the SAME browser that
+  // requested it (Supabase PKCE: the code verifier never leaves that browser).
+  // Wait briefly for the client to exchange the ?code= / hash tokens, then show
+  // a friendly recovery path instead of a raw "Auth session missing" error.
+  const [sessionState, setSessionState] = useState<'checking' | 'ready' | 'missing'>('checking')
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  useEffect(() => {
+    const supabase = createClient()
+    const markReady = () => {
+      if (timerRef.current) clearTimeout(timerRef.current)
+      setSessionState('ready')
+    }
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      if (session && (event === 'PASSWORD_RECOVERY' || event === 'SIGNED_IN' || event === 'INITIAL_SESSION')) {
+        markReady()
+      }
+    })
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (session) markReady()
+    })
+    timerRef.current = setTimeout(() => {
+      setSessionState(prev => (prev === 'checking' ? 'missing' : prev))
+    }, 8000)
+
+    return () => {
+      subscription.unsubscribe()
+      if (timerRef.current) clearTimeout(timerRef.current)
+    }
+  }, [])
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
@@ -36,7 +67,7 @@ export default function ResetPasswordPage() {
     const { error: updateError } = await supabase.auth.updateUser({ password })
 
     if (updateError) {
-      setError(updateError.message)
+      setError(tErrors('generic'))
       setLoading(false)
       return
     }
@@ -71,6 +102,27 @@ export default function ResetPasswordPage() {
               </p>
               <Link href="/auth/login" className="text-sm font-semibold text-[#1D9E75] hover:underline">
                 {tCommon('login')}
+              </Link>
+            </div>
+          ) : sessionState === 'checking' ? (
+            <div className="flex flex-col items-center gap-3 py-8 text-center">
+              <Loader2 className="h-8 w-8 animate-spin text-[#1D9E75]" aria-hidden="true" />
+              <p className="text-sm text-slate-500">{t('checking')}</p>
+            </div>
+          ) : sessionState === 'missing' ? (
+            <div className="text-center">
+              <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-red-50 text-red-500">
+                <Link2Off className="h-8 w-8" aria-hidden="true" />
+              </div>
+              <h2 className="mb-2 text-lg font-semibold text-slate-950">{t('linkInvalidTitle')}</h2>
+              <p className="mb-6 text-sm leading-6 text-slate-500">
+                {t('linkInvalidDesc')}
+              </p>
+              <Link
+                href="/auth/forgot-password"
+                className="inline-block rounded-xl bg-[#1D9E75] px-5 py-3 text-sm font-semibold text-white hover:bg-[#0F6E56]"
+              >
+                {t('requestNewLink')}
               </Link>
             </div>
           ) : (
