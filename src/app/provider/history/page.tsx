@@ -134,17 +134,17 @@ export default async function ProviderHistoryPage() {
 
         <div className="mb-6 grid grid-cols-2 gap-4 sm:grid-cols-3">
           <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Completed</p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">{t('statCompleted')}</p>
             <p className="mt-1 text-2xl font-bold text-slate-900">{completedJobs.length}</p>
           </div>
           <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Total Earnings</p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">{t('statEarnings')}</p>
             <p className="mt-1 text-2xl font-bold text-slate-900">
               {totalEarnings > 0 ? `${totalEarnings} AED` : '—'}
             </p>
           </div>
           <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm col-span-2 sm:col-span-1">
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Customer Cancellations</p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">{t('statCustomerCancellations')}</p>
             <p className="mt-1 text-2xl font-bold text-slate-900">{cancelledByCustomer}</p>
           </div>
         </div>
@@ -181,16 +181,14 @@ export default async function ProviderHistoryPage() {
               <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-slate-100 text-slate-400">
                 <BriefcaseBusiness className="h-6 w-6" aria-hidden="true" />
               </div>
-              <p className="font-semibold text-slate-800">No job history yet</p>
-              <p className="mt-2 text-sm text-slate-500">
-                Completed jobs, customer cancellations, and released requests will appear here.
-              </p>
+              <p className="font-semibold text-slate-800">{t('emptyTitle')}</p>
+              <p className="mt-2 text-sm text-slate-500"> {t('emptyBody')} </p>
             </div>
           )}
         </div>
 
         {allJobs.length === 50 && (
-          <p className="mt-4 text-center text-xs text-slate-400">Showing the 50 most recent jobs.</p>
+          <p className="mt-4 text-center text-xs text-slate-400">{t('showingRecent')}</p>
         )}
 
       </main>

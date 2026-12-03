@@ -120,7 +120,7 @@ export default function SubscribePlans({
       {(hasSubscription || selectedPlan || returnedFromBillingPortal || planWasAlreadyCurrent) && (
         <div className="mb-6 rounded-3xl border border-[#DDE7EE] bg-white p-5 shadow-sm">
           <p className="text-sm font-semibold text-slate-900">
-            {t('currentlyOn', { plan: t(planNameKey(currentPlan)) })}
+            {currentPlan ? t('currentlyOn', { plan: t(planNameKey(currentPlan)) }) : t('planNames.noActiveSubscription')}
           </p>
           {selectedPlan && selectedPlan !== currentPlan && (
             <p className="mt-1 text-sm text-slate-600">

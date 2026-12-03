@@ -40,9 +40,9 @@ function formatUpdatedAt(updatedAt: string | null, t: ReturnType<typeof useTrans
   const date = new Date(updatedAt)
   if (Number.isNaN(date.getTime())) return t('dispatchLocationStatusUnavailable')
 
-  const hours = date.getHours().toString().padStart(2, '0')
-  const minutes = date.getMinutes().toString().padStart(2, '0')
-  return t('lastShared', { time: `${hours}:${minutes}` })
+  // Fixed UAE time so server render (UTC) and browser render agree.
+  const time = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Dubai' }).format(date)
+  return t('lastShared', { time })
 }
 
 export default function ProviderAvailabilityToggle({

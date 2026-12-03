@@ -56,7 +56,7 @@
       "subscribeTo": "اشترك في {plan}",
       "currentlyOn": "أنت حالياً على {plan}.",
       "selectedUpgradeOption": "لقد اخترت {plan} كخيار ترقية. أكمل التغيير في فوترة Stripe لتفعيل {plan}.",
-      "stripeManagedNotice": "تتم إدارة ترقيات الاشتراك بأمان عبر Stripe. يجب تفعيل تبديل الخطط في إعدادات بوابة فوترة Stripe.",
+      "stripeManagedNotice": "تتم إدارة ترقيات الاشتراك وإلغاؤه بأمان عبر Stripe.",
       "webhookUpdateNotice": "إذا كنت قد غيرت الخطط للتو في Stripe، فقد يستغرق تحديث حساب RescueGo الخاص بك عبر webhook لحظة.",
       "staleUpgradeTargetRemoved": "تم تحديث صفحة اشتراكك لإزالة هدف ترقية قديم.",
       "popular": "شائع",
@@ -927,7 +927,8 @@
       "warningSoon": "تبقّى أقل من 5 دقائق — أكمل الدفع قبل إلغاء الاختيار.",
       "genericError": "تعذّرت معالجة الدفع. حاول مرة أخرى.",
       "cancelledByCustomer": "ألغى العميل الطلب قبل إتمام الدفع",
-      "selectionNoLongerAvailable": "هذا الطلب لم يعد بانتظار دفعتك — ربما ألغاه العميل أو انتهت مهلة الاختيار."
+      "selectionNoLongerAvailable": "هذا الطلب لم يعد بانتظار دفعتك — ربما ألغاه العميل أو انتهت مهلة الاختيار.",
+      "goOnlineFirst": "أنت غير متصل. فعّل حالة الاتصال من لوحة التحكم ثم حاول مرة أخرى."
     },
     "pending": {
       "accountSuspended": "الحساب موقوف",
@@ -1160,6 +1161,43 @@
       "manageBilling": "إدارة الفواتير",
       "billingQuestions": "أسئلة عن الفواتير؟",
       "contactSupport": "تواصل مع الدعم"
+    },
+    "ppjPay": {
+      "loading": "جاري تجهيز الدفع الآمن...",
+      "loadingSub": "نفتح نموذج الدفع من Stripe بشكل آمن.",
+      "loadingFallback": "جاري تحميل الدفع الآمن...",
+      "sessionInvalid": "جلسة الدفع هذه لم تعد صالحة.",
+      "loadFailed": "تعذر تحميل جلسة الدفع. ارجع وحاول مرة أخرى.",
+      "invalid": "جلسة الدفع غير صالحة أو منتهية.",
+      "tryAgain": "ارجع إلى لوحة التحكم وحاول مرة أخرى.",
+      "back": "العودة إلى لوحة التحكم",
+      "eyebrow": "دفع آمن لتأكيد الطلب",
+      "title": "رسوم قبول الطلب (الدفع لكل مهمة)",
+      "payPrefix": "ادفع",
+      "payFeeSuffix": "لقبول طلب الإنقاذ هذا.",
+      "protectionLabel": "حماية التعيين:",
+      "protectionBody": "بعد تأكيد الدفع يُسند الطلب إليك ويظهر كمهمتك النشطة. موقع العميل الدقيق يظهر فقط بعد الدفع والتعيين. إذا ألغى العميل قبل اكتمال التعيين، يُضاف إليك رصيد استرداد تلقائياً.",
+      "stripeNote": "الدفع الآمن عبر Stripe. بيانات بطاقتك مشفّرة ولا يخزّنها RescueGo.",
+      "successTitle": "تم تأكيد الدفع. جاري تعيين الطلب لك...",
+      "successDetail": "هذه الدفعة محمية أثناء اكتمال التعيين."
+    },
+    "history": {
+      "title": "سجل المهام",
+      "subtitle": "{count} مهمة",
+      "backToDashboard": "العودة إلى لوحة التحكم",
+      "completed": "مكتملة",
+      "cancelled": "ملغاة",
+      "customerCancelled": "ألغاها العميل",
+      "released": "تم التخلي عنها",
+      "locationUnavailable": "الموقع غير متاح",
+      "serviceDefault": "خدمة إنقاذ",
+      "dateUnavailable": "التاريخ غير متاح",
+      "statCompleted": "مكتملة",
+      "statEarnings": "إجمالي الأرباح",
+      "statCustomerCancellations": "إلغاءات العملاء",
+      "emptyTitle": "لا يوجد سجل مهام بعد",
+      "emptyBody": "المهام المكتملة وإلغاءات العملاء والطلبات المُفرج عنها ستظهر هنا.",
+      "showingRecent": "يتم عرض آخر 50 مهمة."
     }
   },
   "pricing": {
@@ -1608,10 +1646,10 @@
         "jobInProgress": "المهمة جارية",
         "waitingForProvider": "بانتظار مقدم خدمة",
         "providerAssigned": "تم تعيين مقدم خدمة",
-      "awaitingPaymentTitle": "بانتظار تأكيد الدفع",
-      "awaitingPaymentDesc": "تم اختيار مقدم الخدمة. سيتم عرض تفاصيله بعد تأكيده الدفع. إذا لم يؤكد خلال 10 دقائق يمكنك اختيار مقدم خدمة آخر.",
-      "awaitingPaymentBadge": "بانتظار دفع مقدم الخدمة",
-      "ppjPaymentTimeoutNotice": "لم يؤكد مقدم الخدمة الدفع، يرجى اختيار مقدم خدمة آخر.",
+        "awaitingPaymentTitle": "بانتظار تأكيد الدفع",
+        "awaitingPaymentDesc": "تم اختيار مقدم الخدمة. سيتم عرض تفاصيله بعد تأكيده الدفع. إذا لم يؤكد خلال 10 دقائق يمكنك اختيار مقدم خدمة آخر.",
+        "awaitingPaymentBadge": "بانتظار دفع مقدم الخدمة",
+        "ppjPaymentTimeoutNotice": "لم يؤكد مقدم الخدمة الدفع، يرجى اختيار مقدم خدمة آخر.",
         "unassigned": "غير معيّن"
       },
       "compensation": "تعويض: {type}",
