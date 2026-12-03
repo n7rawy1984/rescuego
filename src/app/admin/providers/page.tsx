@@ -232,7 +232,36 @@ export default async function AdminProvidersPage({
               </div>
             </CardHeader>
             <CardBody className="p-0">
-              <div className="overflow-x-auto">
+              <div className="divide-y divide-slate-100 md:hidden">
+                {filteredProviders.map((provider) => (
+                  <div key={provider.id} className="space-y-3 p-4">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <div className="font-semibold text-slate-900">{provider.users?.name ?? t('unnamedProvider')}</div>
+                        <div className="break-all text-xs text-slate-500">{provider.users?.email ?? t('dash')}</div>
+                        <div className="text-xs text-slate-400">{provider.users?.phone ?? t('noPhone')}</div>
+                      </div>
+                      <Badge variant={statusBadgeVariant(provider.status)}>{t(`statusLabel.${provider.status}`)}</Badge>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2 text-xs">
+                      <Badge variant="info">{getPlanLabel(provider.plan, locale)}</Badge>
+                      <Badge variant={uploadedCount(provider.documents) === 3 ? 'success' : 'warning'}>
+                        {t('review.uploadedCount', { count: uploadedCount(provider.documents) })}
+                      </Badge>
+                      {provider.verified_badge ? <Badge variant="success">{t('verifiedProvider')}</Badge> : <Badge>{t('notVerified')}</Badge>}
+                      <span className="text-slate-500">{provider.jobs_this_month ?? 0} / {t('table.jobs')}</span>
+                    </div>
+                    <Link href={`/admin/providers/${provider.id}`} className="inline-block text-sm font-semibold text-[#0F6E56] hover:underline">
+                      {t('review.openReview')}
+                    </Link>
+                    <AdminProviderActions providerId={provider.id} currentStatus={provider.status} verifiedBadge={Boolean(provider.verified_badge)} />
+                  </div>
+                ))}
+                {filteredProviders.length === 0 && (
+                  <div className="px-5 py-12 text-center text-sm font-semibold text-slate-700">{t('noProvidersTitle')}</div>
+                )}
+              </div>
+              <div className="hidden overflow-x-auto md:block">
                 <table className="w-full min-w-[1040px] text-sm">
                   <thead className="bg-slate-50 border-b border-slate-200">
                     <tr>
