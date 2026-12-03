@@ -3,7 +3,7 @@ import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import Navbar from '@/components/layout/Navbar'
 import Badge from '@/components/ui/Badge'
-import { getProblemLabel } from '@/lib/utils'
+import { getProblemLabel, dateLocale } from '@/lib/utils'
 import { BriefcaseBusiness, MapPin, ChevronLeft } from 'lucide-react'
 import Link from 'next/link'
 import type { Metadata } from 'next'
@@ -44,7 +44,7 @@ function getJobDisplay(job: HistoryJobRow, t: Awaited<ReturnType<typeof getTrans
   const location = req?.location_address ?? t('locationUnavailable')
   const date = job.completed_at ?? req?.cancelled_at ?? req?.created_at ?? null
   const dateStr = date
-    ? new Date(date).toLocaleString('en-AE', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+    ? new Date(date).toLocaleString(dateLocale(locale), { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
     : t('dateUnavailable')
 
   if (job.completed_at || req?.status === 'completed') {

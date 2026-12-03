@@ -5,7 +5,7 @@ import { createAdminClient } from '@/lib/supabase/admin'
 import NavbarServer from '@/components/layout/NavbarServer'
 import Badge from '@/components/ui/Badge'
 import { Card, CardBody, CardHeader } from '@/components/ui/Card'
-import { getPlanLabel, getProblemLabel, getPayPerJobFee } from '@/lib/utils'
+import { getPlanLabel, getProblemLabel, getPayPerJobFee, dateLocale } from '@/lib/utils'
 import { isTimestampWithinMinutes, distanceKm, getUaeLocation } from '@/lib/geo'
 import { getProviderAllowance } from '@/lib/provider-allowance'
 import { getProviderOnboardingState, providerDocumentLabel } from '@/lib/provider-onboarding'
@@ -557,7 +557,7 @@ export default async function ProviderDashboardPage({
       amount: job.completed_at || job.requests?.status === 'completed'
         ? job.requests?.final_price ? `${job.requests.final_price} AED` : t('completed')
         : t('dash'),
-      date: activity.date ? new Date(activity.date).toLocaleDateString('en-AE') : t('dateUnavailable'),
+      date: activity.date ? new Date(activity.date).toLocaleDateString(dateLocale(locale)) : t('dateUnavailable'),
     }
   })
 

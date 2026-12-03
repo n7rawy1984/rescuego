@@ -6,7 +6,7 @@ import NavbarServer from '@/components/layout/NavbarServer'
 import { Card, CardBody, CardHeader } from '@/components/ui/Card'
 import Badge from '@/components/ui/Badge'
 import AdminProviderActions from '@/components/forms/AdminProviderActions'
-import { getPlanLabel } from '@/lib/utils'
+import { getPlanLabel, dateLocale } from '@/lib/utils'
 import { hasMinimumDocument } from '@/lib/provider-onboarding'
 import type { Metadata } from 'next'
 import type { ProviderPlan, ProviderStatus } from '@/types'
@@ -246,7 +246,7 @@ export default async function AdminProvidersPage({
                         </td>
                         <td className="px-5 py-4 text-slate-700">{provider.jobs_this_month ?? 0}</td>
                         <td className="px-5 py-4 text-slate-500">
-                          {provider.created_at ? new Date(provider.created_at).toLocaleDateString('en-AE') : t('dash')}
+                          {provider.created_at ? new Date(provider.created_at).toLocaleDateString(dateLocale(locale)) : t('dash')}
                         </td>
                         <td className="px-5 py-4">
                           <div className="min-w-52 space-y-1.5">

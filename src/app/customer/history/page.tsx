@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import Navbar from '@/components/layout/Navbar'
-import { getProblemLabel } from '@/lib/utils'
+import { getProblemLabel, dateLocale } from '@/lib/utils'
 import { CheckCircle2, Clock3, History, MapPin, ReceiptText, Star, XCircle, ArrowRight } from 'lucide-react'
 import type { Metadata } from 'next'
 import type { ProblemType, RequestStatus } from '@/types'
@@ -163,7 +163,7 @@ export default async function CustomerHistoryPage() {
                               <span className="break-words">{req.location_address ?? t('locationNotRecorded')}</span>
                             </div>
                             <div className="mt-2 text-xs text-slate-400">
-                              {new Date(req.created_at).toLocaleDateString('en-AE', { day: 'numeric', month: 'short', year: 'numeric' })}
+                              {new Date(req.created_at).toLocaleDateString(dateLocale(locale), { day: 'numeric', month: 'short', year: 'numeric' })}
                             </div>
                           </div>
                         </div>
