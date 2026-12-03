@@ -1,4 +1,5 @@
-import { NextRequest, NextResponse } from 'next/server'
+import { NextRequest, NextResponse, after } from 'next/server'
+import { sendNewRequestAlert } from '@/lib/request-alert'
 import { z } from 'zod'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { createClient } from '@/lib/supabase/server'
@@ -409,6 +410,17 @@ export async function POST(req: NextRequest) {
     })
     return NextResponse.json({ error: 'Failed to submit request' }, { status: 500 })
   }
+
+  after(() =>
+    sendNewRequestAlert({
+      requestId: data.id,
+      problemType: problem_type,
+      area: location_address ?? null,
+      fuzzyLat: fuzzy.lat,
+      fuzzyLng: fuzzy.lng,
+      createdAt: new Date().toISOString(),
+    })
+  )
 
   logger.info({
     event: 'request_created',

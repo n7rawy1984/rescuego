@@ -1,4 +1,5 @@
 'use client'
+import WhatsAppButton from '@/components/layout/WhatsAppButton'
 import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useLocale, useTranslations } from 'next-intl'
@@ -115,6 +116,7 @@ export default function GuestStartPage() {
             {t('start')}
           </Button>
         </form>
+        <WhatsAppButton className="mt-6" />
         {lastRequestId ? (
           <p className="mt-6 text-xs text-slate-500">{t('lastRequest', { id: lastRequestId.slice(0, 8).toUpperCase() })}</p>
         ) : null}
