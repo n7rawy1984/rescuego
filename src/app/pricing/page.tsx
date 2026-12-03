@@ -14,11 +14,11 @@ import type { ProviderPlan, UserRole } from '@/types'
 export const metadata: Metadata = {
   title: 'Pricing - Recovery Provider Plans',
   description: 'Join RescueGo as a recovery provider. Choose Starter, Pro, Business, or Pay Per Job plans and start receiving UAE roadside recovery requests.',
-  alternates: { canonical: 'https://rescuego.ae/pricing' },
+  alternates: { canonical: 'https://www.rescuego.ae/pricing' },
   openGraph: {
     title: 'RescueGo Pricing - Recovery Provider Plans',
     description: 'Provider subscriptions and pay-per-job access for UAE roadside recovery businesses.',
-    url: 'https://rescuego.ae/pricing',
+    url: 'https://www.rescuego.ae/pricing',
     type: 'website',
   },
   twitter: {

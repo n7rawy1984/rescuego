@@ -9,6 +9,6 @@ export default function robots(): MetadataRoute.Robots {
         disallow: ['/admin/', '/provider/dashboard', '/customer/', '/auth/', '/api/'],
       },
     ],
-    sitemap: 'https://rescuego.ae/sitemap.xml',
+    sitemap: 'https://www.rescuego.ae/sitemap.xml',
   }
 }

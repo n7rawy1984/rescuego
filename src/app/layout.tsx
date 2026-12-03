@@ -1,3 +1,4 @@
+import { SITE_URL } from '@/lib/site'
 import type { Metadata, Viewport } from 'next'
 import { Cairo } from 'next/font/google'
 import { NextIntlClientProvider } from 'next-intl'
@@ -13,36 +14,38 @@ const cairo = Cairo({
 })
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://rescuego.ae'),
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: 'RescueGo - Roadside Recovery UAE',
-    template: '%s | RescueGo UAE',
+    default: 'ريسكيو جو | سحب وإنقاذ سيارات في الإمارات',
+    template: '%s | ريسكيو جو',
   },
-  description: 'Broken down in the UAE? Find a trusted nearby recovery provider in minutes. Roadside assistance, tow truck, battery, and tire service across Dubai, Abu Dhabi, Sharjah, and all emirates.',
+  description: 'تعطلت سيارتك في الإمارات؟ اضغط ابدأ الخدمة وأرسل موقعك ويتصل بك مشغّل الونش مباشرة. سحب سيارات، سطحة، بطارية وإطارات في دبي وأبوظبي والشارقة وعجمان وكل الإمارات.',
   keywords: [
-    'roadside recovery Dubai',
-    'tow truck UAE',
-    'car breakdown service Dubai',
-    'roadside assistance Abu Dhabi',
-    'recovery truck Sharjah',
     'سطحة دبي',
-    'خدمة ريكفري دبي',
-    'مساعدة سيارات الإمارات',
+    'سحب سيارات الإمارات',
+    'ونش سيارات أبوظبي',
+    'سطحة الشارقة',
+    'مساعدة على الطريق الإمارات',
+    'خدمة ريكفري',
+    'شحن بطارية سيارة',
+    'تبديل إطار السيارة',
+    'roadside recovery UAE',
+    'tow truck UAE',
   ],
   authors: [{ name: 'Mohamed Elnahrawy', url: 'https://elnahrawy.com' }],
   creator: 'Mohamed Elnahrawy',
   openGraph: {
     type: 'website',
-    locale: 'en_AE',
-    url: 'https://rescuego.ae',
-    siteName: 'RescueGo',
-    title: 'RescueGo - Roadside Recovery UAE',
-    description: 'Broken down? Find a trusted recovery provider near you in minutes.',
+    locale: 'ar_AE',
+    url: SITE_URL,
+    siteName: 'ريسكيو جو',
+    title: 'ريسكيو جو | سحب وإنقاذ سيارات في الإمارات',
+    description: 'تعطلت سيارتك؟ أرسل موقعك ويتصل بك مشغّل الونش مباشرة.',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'RescueGo - Roadside Recovery UAE',
-    description: 'Broken down? Find a trusted recovery provider near you in minutes.',
+    title: 'ريسكيو جو | سحب وإنقاذ سيارات في الإمارات',
+    description: 'تعطلت سيارتك؟ أرسل موقعك ويتصل بك مشغّل الونش مباشرة.',
   },
   robots: {
     index: true,
@@ -50,11 +53,7 @@ export const metadata: Metadata = {
     googleBot: { index: true, follow: true, 'max-image-preview': 'large' },
   },
   alternates: {
-    canonical: 'https://rescuego.ae',
-    languages: {
-      'ar-AE': 'https://rescuego.ae',
-      'en-AE': 'https://rescuego.ae',
-    },
+    canonical: SITE_URL,
   },
 }
 
@@ -64,37 +63,34 @@ export const viewport: Viewport = {
   minimumScale: 1,
 }
 
+// Public contact numbers confirmed by the owner (Dec 3, 2026).
 const structuredData = {
   '@context': 'https://schema.org',
   '@type': ['LocalBusiness', 'EmergencyService'],
-  '@id': 'https://rescuego.ae/#organization',
+  '@id': `${SITE_URL}/#organization`,
   name: 'RescueGo',
-  description: "UAE's roadside recovery marketplace connecting drivers to trusted recovery providers",
-  url: 'https://rescuego.ae',
-  logo: 'https://rescuego.ae/logo.svg',
-  telephone: '+971-50-000-0000',
-  areaServed: ['Dubai', 'Abu Dhabi', 'Sharjah', 'Ajman', 'Ras Al Khaimah', 'UAE'],
+  alternateName: 'ريسكيو جو',
+  description: 'خدمة سحب وإنقاذ سيارات في الإمارات: أرسل موقعك ويتصل بك مشغّل الونش مباشرة.',
+  url: SITE_URL,
+  logo: `${SITE_URL}/logo.svg`,
+  telephone: '+971564765766',
+  contactPoint: [
+    { '@type': 'ContactPoint', contactType: 'customer service', telephone: '+971564765766', availableLanguage: ['ar', 'en'], areaServed: 'AE' },
+    { '@type': 'ContactPoint', contactType: 'customer service', telephone: '+971588079593', description: 'WhatsApp', availableLanguage: ['ar', 'en'], areaServed: 'AE' },
+  ],
+  areaServed: ['Dubai', 'Abu Dhabi', 'Sharjah', 'Ajman', 'Ras Al Khaimah', 'Fujairah', 'Umm Al Quwain'].map((name) => ({ '@type': 'AdministrativeArea', name })),
   serviceType: 'Roadside Assistance',
-  priceRange: 'Free for drivers',
-  address: {
-    '@type': 'PostalAddress',
-    addressLocality: 'Dubai',
-    addressRegion: 'Dubai',
-    addressCountry: 'AE',
-  },
-  geo: {
-    '@type': 'GeoCoordinates',
-    latitude: 25.2048,
-    longitude: 55.2708,
-  },
   openingHoursSpecification: {
     '@type': 'OpeningHoursSpecification',
     dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
     opens: '00:00',
     closes: '23:59',
   },
+  // TODO(owner): add a street address / GBP URL once the Google Business Profile is verified.
   sameAs: [
-    'https://twitter.com/rescuego_ae',
+    'https://www.instagram.com/rescuego24',
+    'https://www.tiktok.com/@rescuego24',
+    'https://www.youtube.com/@rescuego24',
   ],
 }
 
