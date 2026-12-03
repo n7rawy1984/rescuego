@@ -237,7 +237,7 @@ export default async function AdminProvidersPage({
                   <thead className="bg-slate-50 border-b border-slate-200">
                     <tr>
                       {['provider', 'contact', 'plan', 'status', 'jobs', 'created', 'documents', 'trust', 'actions'].map((h) => (
-                        <th key={h} className="px-5 py-3 text-start text-xs font-semibold uppercase tracking-wide text-slate-500">{t(`table.${h}`)}</th>
+                        <th key={h} className={`px-5 py-3 text-start text-xs font-semibold uppercase tracking-wide text-slate-500 ${h === 'actions' ? 'sticky end-0 z-10 bg-slate-50 shadow-[-8px_0_8px_-8px_rgba(15,23,42,0.15)]' : ''}`}>{t(`table.${h}`)}</th>
                       ))}
                     </tr>
                   </thead>
@@ -305,7 +305,7 @@ export default async function AdminProvidersPage({
                             <Badge>{t('notVerified')}</Badge>
                           )}
                         </td>
-                        <td className="px-5 py-4">
+                        <td className="sticky end-0 z-10 bg-white px-5 py-4 shadow-[-8px_0_8px_-8px_rgba(15,23,42,0.15)]">
                           <AdminProviderActions providerId={provider.id} currentStatus={provider.status} verifiedBadge={Boolean(provider.verified_badge)} />
                         </td>
                       </tr>

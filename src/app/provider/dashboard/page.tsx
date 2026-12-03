@@ -1,4 +1,5 @@
 import { redirect } from 'next/navigation'
+import { formatAed } from '@/lib/currency'
 import { MapPin } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
@@ -165,7 +166,7 @@ function isRecentOperationalNotice(createdAt: string | null | undefined): boolea
   return Date.now() - new Date(createdAt).getTime() < 24 * 60 * 60 * 1000
 }
 
-function recentActivityStatus(job: RecentJobRow, t: Awaited<ReturnType<typeof getTranslations>>): {
+function recentActivityStatus(job: RecentJobRow, t: Awaited<ReturnType<typeof getTranslations>>, locale: string): {
   label: string
   badge: 'success' | 'warning' | 'danger' | 'info' | 'default'
   detail: string
@@ -177,7 +178,7 @@ function recentActivityStatus(job: RecentJobRow, t: Awaited<ReturnType<typeof ge
     return {
       label: t('completed'),
       badge: 'success',
-      detail: request?.final_price ? `${request.final_price} AED` : t('completedService'),
+      detail: request?.final_price ? formatAed(request.final_price, locale) : t('completedService'),
       date: job.completed_at ?? request?.created_at ?? null,
     }
   }
@@ -554,7 +555,7 @@ export default async function ProviderDashboardPage({
           }
         : null
   const recentActivityItems = (recentJobs ?? []).map((job) => {
-    const activity = recentActivityStatus(job, t)
+    const activity = recentActivityStatus(job, t, locale)
     return {
       id: job.id,
       problemLabel: job.requests?.problem_type ? getProblemLabel(job.requests.problem_type, locale) : t('serviceDefault'),
@@ -562,7 +563,7 @@ export default async function ProviderDashboardPage({
       badgeVariant: activity.badge,
       location: safeActivityLocation(job.requests?.location_address, t),
       amount: job.completed_at || job.requests?.status === 'completed'
-        ? job.requests?.final_price ? `${job.requests.final_price} AED` : t('completed')
+        ? job.requests?.final_price ? formatAed(job.requests.final_price, locale) : t('completed')
         : t('dash'),
       date: activity.date ? new Date(activity.date).toLocaleDateString(dateLocale(locale)) : t('dateUnavailable'),
     }

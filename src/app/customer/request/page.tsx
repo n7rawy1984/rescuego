@@ -1,4 +1,5 @@
 'use client'
+import { formatAed } from '@/lib/currency'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { BatteryCharging, CheckCircle2, Clock3, HelpCircle, History, LocateFixed, MapPin, PhoneCall, ShieldCheck, Truck, Wrench } from 'lucide-react'
@@ -577,7 +578,7 @@ export default function RequestPage() {
                 </p>
                 <p className="mt-1 text-sm text-slate-500">
                   {completedUnratedRequest.request.location_address ?? t('locationUnavailable')}
-                  {completedUnratedRequest.request.final_price ? ` - ${completedUnratedRequest.request.final_price} AED` : ''}
+                  {completedUnratedRequest.request.final_price ? ` - ${formatAed(completedUnratedRequest.request.final_price, locale)}` : ''}
                 </p>
               </div>
               <RatingForm
