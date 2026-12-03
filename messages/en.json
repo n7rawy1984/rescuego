@@ -43,7 +43,9 @@
     "verified": "Verified",
     "ariaHome": "RescueGo home",
     "openMenu": "Open menu",
-    "closeMenu": "Close menu"
+    "closeMenu": "Close menu",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password"
   },
   "components": {
     "subscribePlans": {
@@ -696,7 +698,9 @@
       "checking": "Verifying your reset link…",
       "linkInvalidTitle": "This reset link isn't working",
       "linkInvalidDesc": "This link expired, was already used, or was opened in a different browser than the one used to request it. For security, reset links only work in the same browser that requested them. Request a new link and open it on the same device and browser.",
-      "requestNewLink": "Request a new link"
+      "requestNewLink": "Request a new link",
+      "samePassword": "Your new password must be different from your current password.",
+      "weakPassword": "This password is too easy to guess. Please choose a stronger one."
     }
   },
   "customer": {

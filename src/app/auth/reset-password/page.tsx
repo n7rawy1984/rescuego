@@ -67,8 +67,22 @@ export default function ResetPasswordPage() {
     const { error: updateError } = await supabase.auth.updateUser({ password })
 
     if (updateError) {
-      setError(tErrors('generic'))
       setLoading(false)
+      const code = (updateError as { code?: string }).code || ''
+      const msg = updateError.message || ''
+      if (code === 'same_password' || /different from the old password/i.test(msg)) {
+        setError(t('samePassword'))
+      } else if (code === 'weak_password' || /weak|easy to guess/i.test(msg)) {
+        setError(t('weakPassword'))
+      } else if (code === 'over_request_rate_limit' || /rate limit/i.test(msg)) {
+        setError(tErrors('rateLimit'))
+      } else if (/session/i.test(msg) || code === 'session_not_found' || code === 'bad_jwt') {
+        // Recovery session expired between page load and submit: send the user
+        // to the friendly recovery state instead of an inline error.
+        setSessionState('missing')
+      } else {
+        setError(tErrors('generic'))
+      }
       return
     }
 
