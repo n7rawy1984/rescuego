@@ -702,7 +702,7 @@ export default function RequestPage() {
                   <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#1D9E75] text-xs font-bold text-white">1</div>
                   <div>
                     <p className="text-sm font-semibold text-slate-800">{t('step1Title')}</p>
-                    <p className="text-xs text-slate-500">{t('step1Desc')}</p>
+                    <p className="text-xs text-slate-500">{isOpen ? t('step1Desc') : t('step1DescAnswered')}</p>
                   </div>
                 </div>
                 <div className="flex items-start gap-3">
@@ -740,7 +740,7 @@ export default function RequestPage() {
 
               <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-start">
                 <p className="text-sm text-amber-800">
-                  <strong>Tip:</strong> {t('tip')}
+                  <strong>Tip:</strong> {isOpen || isQuoted || isPendingPayment ? t('tip') : t('tipAssigned')}
                 </p>
               </div>
 
@@ -750,7 +750,7 @@ export default function RequestPage() {
                   disabled={cancelling}
                   className="inline-flex h-10 items-center justify-center rounded-lg border border-red-200 px-4 text-sm font-semibold text-red-600 transition-colors hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  {cancelling ? t('cancelling') : isOpen ? t('cancelRequestOpen') : t('cancelRequestAssigned')}
+                  {cancelling ? t('cancelling') : isOpen || isQuoted || isPendingPayment ? t('cancelRequestOpen') : t('cancelRequestAssigned')}
                 </button>
                 <p className="text-sm text-slate-400">
                   {t('completeOrCancel')}
