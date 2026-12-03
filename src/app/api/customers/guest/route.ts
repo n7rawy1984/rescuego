@@ -4,13 +4,15 @@ import { createAdminClient } from '@/lib/supabase/admin'
 import { createClient } from '@/lib/supabase/server'
 import { checkRateLimitAsync } from '@/lib/rate-limit'
 import { normalizeUaeMobile } from '@/lib/uae-phone'
-import { verifyTurnstile } from '@/lib/turnstile'
 import { logger } from '@/lib/logger'
 
 // Guest start: no email, no password. Creates a Supabase anonymous session plus a
 // users row (role customer) so every existing request/RLS path keeps working.
-// Guards, in order: captcha, per-IP limit, UAE mobile format, one start per phone per 24h.
-// Requires "Allow anonymous sign-ins" in Supabase Auth settings and TURNSTILE_SECRET_KEY.
+// Guards, in order: per-IP limit, UAE mobile format, one start per phone per 24h, then the
+// anonymous sign-in itself, where Supabase Auth verifies the Turnstile token (Auth > Attack
+// Protection > CAPTCHA, provider Turnstile). A Turnstile token is single use, so it must not be
+// verified here as well. This also blocks direct calls to the Supabase anonymous sign-in endpoint.
+// Requires "Allow anonymous sign-ins" in Supabase Auth settings.
 
 const schema = z.object({
   phone: z.string().trim().min(8).max(30),
@@ -35,10 +37,6 @@ export async function POST(req: NextRequest) {
   const ipLimit = await checkRateLimitAsync(`guest-start-ip:${ip ?? 'unknown'}`, 5, 60 * 60 * 1000, 'guest_start_ip', 'soft')
   if (!ipLimit.allowed) {
     return NextResponse.json({ error: 'Too many attempts', code: 'rate_limited' }, { status: 429, headers: { 'Retry-After': String(ipLimit.retryAfter) } })
-  }
-
-  if (!(await verifyTurnstile(parsed.data.turnstile_token, ip))) {
-    return NextResponse.json({ error: 'Verification failed', code: 'captcha' }, { status: 403 })
   }
 
   const phone = normalizeUaeMobile(parsed.data.phone)
@@ -69,7 +67,12 @@ export async function POST(req: NextRequest) {
   }
 
   const supabase = await createClient()
-  const { data: signIn, error: signInError } = await supabase.auth.signInAnonymously()
+  const { data: signIn, error: signInError } = await supabase.auth.signInAnonymously({
+    options: { captchaToken: parsed.data.turnstile_token },
+  })
+  if (signInError && /captcha/i.test(`${signInError.code ?? ''} ${signInError.message}`)) {
+    return NextResponse.json({ error: 'Verification failed', code: 'captcha' }, { status: 403 })
+  }
   if (signInError || !signIn.user) {
     logger.error({ event: 'guest_signin_failed', error: signInError?.message ?? 'no user' })
     return NextResponse.json({ error: 'Could not start', code: 'signin_failed' }, { status: 503 })
