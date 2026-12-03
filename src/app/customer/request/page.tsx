@@ -72,6 +72,7 @@ type CompletedUnratedRequest = {
 
 export default function RequestPage() {
   const [step, setStep] = useState(1)
+  const [requestExpired, setRequestExpired] = useState(false)
   const [problemType, setProblemType] = useState<ProblemType | null>(null)
   const [phone, setPhone] = useState('')
   const [address, setAddress] = useState('')
@@ -228,6 +229,7 @@ export default function RequestPage() {
           const updated = payload.new as Record<string, unknown>
           const newStatus = updated.status as RequestStatus | undefined
           if (!newStatus) return
+          if (newStatus === 'expired') setRequestExpired(true)
           if (newStatus === 'cancelled' || newStatus === 'expired' || newStatus === 'completed') {
             void loadRequestState().catch(() => undefined)
             return
@@ -370,6 +372,7 @@ export default function RequestPage() {
     setLoading(true)
     setError('')
     justCancelledRef.current = false
+    setRequestExpired(false)
 
     try {
       const res = await fetch('/api/requests', {
@@ -931,6 +934,14 @@ export default function RequestPage() {
               })}
             </div>
           </div>
+
+          {requestExpired && !visibleRequest && (
+            <div className="mb-4 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-start" role="alert">
+              <p className="text-sm font-semibold text-amber-900">{t('requestExpiredTitle')}</p>
+              <p className="mt-1 text-sm text-amber-800">{t('requestExpiredDesc')}</p>
+              <Button className="mt-3 min-h-11 w-full sm:w-auto" loading={loading} disabled={!problemType || !phone.trim() || !coords} onClick={handleSubmit}>{t('reRequest')}</Button>
+            </div>
+          )}
 
           {step === 1 && (
             <div className="rounded-3xl border border-[#DDE7EE] bg-white p-5 shadow-sm sm:p-6">
