@@ -7,20 +7,20 @@ import { getTranslations } from 'next-intl/server'
 export const metadata: Metadata = {
   title: 'About RescueGo — UAE Roadside Recovery Marketplace',
   description: "Learn about RescueGo — UAE's first open marketplace connecting drivers to vetted roadside recovery providers across all emirates.",
-  alternates: { canonical: 'https://rescuego.ae/about' },
+  alternates: { canonical: 'https://www.rescuego.ae/about' },
 }
 
 const organizationSchema = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
-  '@id': 'https://rescuego.ae/#organization',
+  '@id': 'https://www.rescuego.ae/#organization',
   name: 'RescueGo',
-  url: 'https://rescuego.ae',
-  logo: 'https://rescuego.ae/logo.svg',
+  url: 'https://www.rescuego.ae',
+  logo: 'https://www.rescuego.ae/logo.svg',
   description: "UAE's first open marketplace connecting drivers to vetted roadside recovery providers across all emirates.",
   foundingDate: '2024',
   areaServed: 'AE',
-  sameAs: ['https://twitter.com/rescuego_ae'],
+  sameAs: ['https://www.instagram.com/rescuego24', 'https://www.tiktok.com/@rescuego24', 'https://www.youtube.com/@rescuego24'],
 }
 
 export default async function AboutPage() {

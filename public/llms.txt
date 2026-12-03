@@ -1,0 +1,27 @@
+# RescueGo (ريسكيو جو)
+
+> خدمة سحب وإنقاذ سيارات في الإمارات. العميل يضغط "ابدأ الخدمة"، يحدد المشكلة ويشارك موقعه، ويتصل به مشغّل ونش مباشرة. نغطي دبي وأبوظبي والشارقة وعجمان ورأس الخيمة والفجيرة وأم القيوين.
+
+RescueGo is a UAE roadside recovery service. A driver presses "Start Service", picks the problem and shares a location, and a tow operator calls them directly.
+
+## Contact
+- Call: +971564765766
+- WhatsApp: +971588079593
+- Website: https://www.rescuego.ae
+
+## Services
+- Towing and flatbed (سحب وسطحة)
+- Battery jump start (شحن بطارية)
+- Flat tire change (تبديل إطار)
+- Urgent roadside support, 24 hours
+
+## Pages
+- https://www.rescuego.ae/
+- https://www.rescuego.ae/recovery/dubai
+- https://www.rescuego.ae/recovery/abu-dhabi
+- https://www.rescuego.ae/recovery/sharjah
+- https://www.rescuego.ae/recovery/ajman
+- https://www.rescuego.ae/recovery/ras-al-khaimah
+- https://www.rescuego.ae/recovery/fujairah
+- https://www.rescuego.ae/recovery/umm-al-quwain
+- https://www.rescuego.ae/about

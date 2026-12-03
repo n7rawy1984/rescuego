@@ -20,10 +20,10 @@ import { getProviderOnboardingState } from '@/lib/provider-onboarding'
 import type { ProviderPlan, ProviderStatus, UserRole } from '@/types'
 
 export const metadata: Metadata = {
-  title: 'Roadside Recovery UAE — Fast & Trusted',
+  title: 'ريسكيو جو | سحب وإنقاذ سيارات في الإمارات',
   description:
-    'Broken down in the UAE? Find a trusted nearby recovery provider in minutes. Free for drivers, built for urgent roadside recovery across the Emirates.',
-  alternates: { canonical: 'https://rescuego.ae' },
+    'تعطلت سيارتك في الإمارات؟ أرسل موقعك فقط ونتابع طلبك ليتصل بك مشغّل الونش مباشرة. إنقاذ سيارات وسطحة وبطارية وإطارات.',
+  alternates: { canonical: 'https://www.rescuego.ae' },
 }
 
 function SectionTitle({
@@ -180,14 +180,6 @@ export default async function HomePage() {
     title: t(`services.${i}.title`),
     icon: [Wrench, BatteryCharging, Truck, Clock3][i],
     descriptor: t(`services.${i}.descriptor`),
-  }))
-  const providerPlans = [0, 1, 2].map((i) => ({
-    name: t(`providers.plans.${i}.name`),
-    price: t(`providers.plans.${i}.price`),
-    jobs: t(`providers.plans.${i}.jobs`),
-    commission: t(`providers.plans.${i}.commission`),
-    priority: t(`providers.plans.${i}.priority`),
-    badge: i === 1 ? t('providers.plans.1.badge') : null,
   }))
   const trustPoints = [0, 1, 2, 3].map((i) => t(`trustPoints.${i}`))
   const faqs = [0, 1, 2].map((i) => ({
@@ -370,7 +362,7 @@ export default async function HomePage() {
         </section>
 
         <section className="py-16 sm:py-20">
-          <div className="mx-auto grid max-w-7xl gap-10 px-5 sm:px-6 md:px-8 lg:grid-cols-[0.9fr_1.1fr] lg:px-10 xl:px-12">
+          <div className="mx-auto grid max-w-7xl gap-10 px-5 sm:px-6 md:px-8 lg:px-10 xl:px-12">
             <div>
               <SectionTitle
                 eyebrow={t('providers.eyebrow')}
@@ -383,26 +375,6 @@ export default async function HomePage() {
               >
                 {ctas.providerLabel}
               </Link>
-            </div>
-            <div className="grid gap-5 sm:grid-cols-3">
-              {providerPlans.map((plan) => (
-                <article key={plan.name} className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-                  <div className="flex items-start justify-between gap-3">
-                    <h3 className="text-lg font-bold text-slate-950">{plan.name}</h3>
-                    {plan.badge ? (
-                      <span className="rounded-full bg-[#DCFCE7] px-2 py-1 text-xs font-bold text-[#0F6E56]">
-                        {plan.badge}
-                      </span>
-                    ) : null}
-                  </div>
-                  <p className="mt-3 text-2xl font-bold text-[#0F6E56]">{plan.price}</p>
-                  <ul className="mt-4 space-y-2 text-sm leading-6 text-slate-600">
-                    <li>{plan.jobs}</li>
-                    <li>{plan.commission}</li>
-                    <li>{plan.priority}</li>
-                  </ul>
-                </article>
-              ))}
             </div>
           </div>
         </section>
