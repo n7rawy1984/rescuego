@@ -43,6 +43,8 @@ export default async function Footer() {
               <li><Link href="/recovery/sharjah" className="hover:text-[#1D9E75] transition-colors">{tLanding('coverage.sharjah')}</Link></li>
               <li><Link href="/recovery/ajman" className="hover:text-[#1D9E75] transition-colors">{tLanding('coverage.ajman')}</Link></li>
               <li><Link href="/recovery/ras-al-khaimah" className="hover:text-[#1D9E75] transition-colors">{tLanding('coverage.rasAlKhaimah')}</Link></li>
+              <li><Link href="/recovery/fujairah" className="hover:text-[#1D9E75] transition-colors">{tLanding('coverage.fujairah')}</Link></li>
+              <li><Link href="/recovery/umm-al-quwain" className="hover:text-[#1D9E75] transition-colors">{tLanding('coverage.ummAlQuwain')}</Link></li>
             </ul>
           </div>
         </div>
