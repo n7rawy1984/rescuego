@@ -27,7 +27,7 @@ export default async function ProviderRecentActivitySection({ items }: Props) {
           <History className="h-5 w-5 text-[#0F6E56]" aria-hidden="true" />
           <h2 className="text-lg font-semibold text-slate-950">{t('title')}</h2>
         </div>
-        <Link href="/provider/history" className="text-sm font-medium text-[#0F6E56] hover:underline">
+        <Link href="/provider/history" className="inline-flex min-h-[44px] items-center text-sm font-medium text-[#0F6E56] hover:underline">
           {t('viewAll')}
         </Link>
       </div>
