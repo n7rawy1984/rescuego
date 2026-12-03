@@ -9,6 +9,7 @@ interface Props {
   providerId: string
   currentStatus: ProviderStatus
   verifiedBadge: boolean
+  approveDisabled?: boolean
 }
 
 type PendingAction = {
@@ -17,7 +18,7 @@ type PendingAction = {
   requiresNotes?: boolean
 }
 
-export default function AdminProviderActions({ providerId, currentStatus, verifiedBadge }: Props) {
+export default function AdminProviderActions({ providerId, currentStatus, verifiedBadge, approveDisabled = false }: Props) {
   const router = useRouter()
   const t = useTranslations('components.adminProviderActions')
   const [loading, setLoading] = useState(false)
@@ -98,7 +99,7 @@ export default function AdminProviderActions({ providerId, currentStatus, verifi
       <div className="flex flex-wrap gap-2">
 
         {(currentStatus === 'under_review' || currentStatus === 'pending') && (
-          <Button size="sm" variant="primary" loading={loading} disabled={loading} onClick={() => openConfirmation({ status: 'active' })}>
+          <Button size="sm" variant="primary" loading={loading} disabled={loading || approveDisabled} onClick={() => openConfirmation({ status: 'active' })}>
             {t('approve')}
           </Button>
         )}

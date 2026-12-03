@@ -818,7 +818,7 @@
       "verifiedProviders": "Verified providers",
       "verifiedProvidersDesc": "Your exact details are shared only after assignment.",
       "locationSupported": "Location supported",
-      "locationSupportedDesc": "Use GPS or enter a clear landmark manually.",
+      "locationSupportedDesc": "Share your GPS location. You can add a clear landmark to help.",
       "directContact": "Direct contact",
       "directContactDesc": "The assigned provider can call to coordinate access.",
       "stepIssue": "Issue",
@@ -1602,7 +1602,28 @@
       "notVerified": "Not Verified",
       "noProvidersTitle": "No providers found",
       "noProvidersDescription": "No providers match the selected filter.",
-      "notUploaded": "Not uploaded"
+      "notUploaded": "Not uploaded",
+      "review": {
+        "back": "Back to providers",
+        "uploadedCount": "{count} of 3 documents",
+        "openReview": "Review documents",
+        "registered": "Registered: {date}",
+        "openFull": "Open full size",
+        "notUploadedWarning": "The provider has not uploaded this document",
+        "linkFailed": "Could not load the document. Reload the page.",
+        "checklistTitle": "Review checklist",
+        "checklistHint": "Confirm every item after checking the documents above. Then the Approve button unlocks.",
+        "checklistOptional": "Checklist is for reference only for this account.",
+        "approveLocked": "Approve stays locked until every item is confirmed.",
+        "items": {
+          "nameMatches": "Name on the ID matches the account name",
+          "idNotExpired": "Emirates ID is valid and not expired",
+          "licenseValid": "Driving licence is valid and the class fits",
+          "vehicleOk": "Vehicle photo is clear and shows the plate and truck type",
+          "phoneOk": "Phone number belongs to the provider"
+        },
+        "notStoredNote": "Note: checklist ticks only unlock the Approve button and are not saved. Approval or rejection notes are saved from the confirmation dialog."
+      }
     },
     "requests": {
       "eyebrow": "Operational requests",

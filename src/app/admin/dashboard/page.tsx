@@ -1,4 +1,5 @@
 import { redirect } from 'next/navigation'
+import Link from 'next/link'
 import { getTranslations } from 'next-intl/server'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
@@ -112,9 +113,9 @@ export default async function AdminDashboardPage() {
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
-              <a href="/admin/providers?filter=pending" className="inline-flex h-10 items-center justify-center rounded-lg bg-[#1D9E75] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#0F6E56]">
+              <Link href="/admin/providers?filter=pending" className="inline-flex h-10 items-center justify-center rounded-lg bg-[#1D9E75] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#0F6E56]">
                 {t('reviewPending')}
-              </a>
+              </Link>
               <a href="/admin/requests" className="inline-flex h-10 items-center justify-center rounded-lg border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50">
                 {t('viewRequests')}
               </a>
@@ -123,16 +124,16 @@ export default async function AdminDashboardPage() {
           </div>
 
           <div className="grid grid-cols-1 gap-4 mb-8 md:grid-cols-3">
-            <a href="/admin/providers?filter=pending" className="min-h-32 rounded-2xl border border-amber-200 bg-amber-50 p-5 shadow-sm transition-colors hover:bg-amber-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500">
+            <Link href="/admin/providers?filter=pending" className="min-h-32 rounded-2xl border border-amber-200 bg-amber-50 p-5 shadow-sm transition-colors hover:bg-amber-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500">
               <div className="text-2xl font-bold text-amber-700">{pendingProviders}</div>
               <div className="mt-1 text-sm font-semibold text-amber-900">{t('pendingProviderApprovals')}</div>
               <div className="mt-1 text-xs text-amber-800">{t('pendingProviderApprovalsDescription')}</div>
-            </a>
-            <a href="/admin/providers?filter=missing-documents" className="min-h-32 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition-colors hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D9E75]">
+            </Link>
+            <Link href="/admin/providers?filter=missing-documents" className="min-h-32 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition-colors hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D9E75]">
               <div className="text-2xl font-bold text-slate-800">{totalProviders ?? 0}</div>
               <div className="mt-1 text-sm font-semibold text-slate-900">{t('providerModeration')}</div>
               <div className="mt-1 text-xs text-slate-500">{t('providerModerationDescription')}</div>
-            </a>
+            </Link>
             <a href="/admin/revenue" className="min-h-32 rounded-2xl border border-red-200 bg-red-50 p-5 shadow-sm transition-colors hover:bg-red-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500">
               <div className="text-2xl font-bold text-red-700">{(failedStripeEvents ?? 0) + (failedOveragePayments ?? 0)}</div>
               <div className="mt-1 text-sm font-semibold text-red-900">{t('paymentExceptions')}</div>
@@ -305,7 +306,7 @@ export default async function AdminDashboardPage() {
           </div>
 
           <div className="mt-6 flex flex-wrap gap-3">
-            <a href="/admin/providers" className="inline-flex min-h-10 items-center rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D9E75]">{t('manageProviders')}</a>
+            <Link href="/admin/providers" className="inline-flex min-h-10 items-center rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D9E75]">{t('manageProviders')}</Link>
             <a href="/admin/requests" className="inline-flex min-h-10 items-center rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D9E75]">{t('viewAllRequests')}</a>
             <a href="/admin/revenue" className="inline-flex min-h-10 items-center rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D9E75]">{t('revenueLog')}</a>
             <a href="/admin/performance" className="inline-flex min-h-10 items-center rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D9E75]">{t('providerPerformance')}</a>
