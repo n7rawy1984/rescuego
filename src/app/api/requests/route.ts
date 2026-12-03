@@ -436,6 +436,7 @@ export async function POST(req: NextRequest) {
       fuzzyLat: fuzzy.lat,
       fuzzyLng: fuzzy.lng,
       createdAt: new Date().toISOString(),
+      ipCountry: ipCountry,
     })
   )
 
