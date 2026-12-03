@@ -1614,7 +1614,7 @@
         "notUploadedWarning": "The provider has not uploaded this document",
         "linkFailed": "Could not load the document. Reload the page.",
         "checklistTitle": "Review checklist",
-        "checklistHint": "Confirm every item after checking the documents above. Then the Approve button unlocks.",
+        "checklistHint": "Confirm every item after checking the documents above. Then the Approve button unlocks. The review is saved automatically when you approve or reject.",
         "checklistOptional": "Checklist is for reference only for this account.",
         "approveLocked": "Approve stays locked until every item is confirmed.",
         "items": {
@@ -1624,7 +1624,23 @@
           "vehicleOk": "Vehicle photo is clear and shows the plate and truck type",
           "phoneOk": "Phone number belongs to the provider"
         },
-        "notStoredNote": "Note: checklist ticks only unlock the Approve button and are not saved. Approval or rejection notes are saved from the confirmation dialog."
+        "notStoredNote": "The review (approvals, expiry dates, notes, reviewer and time) is saved when you press Save or when you approve or reject.",
+        "docApprovalTitle": "Document approval and expiry dates",
+        "docApproved": {
+          "emiratesId": "Emirates ID approved",
+          "license": "Driving licence approved",
+          "vehicle": "Vehicle photo approved"
+        },
+        "idExpiry": "Emirates ID expiry date",
+        "licenseExpiry": "Licence expiry date",
+        "rejectionReason": "Rejection reason (if any)",
+        "adminNotes": "Admin notes",
+        "saveReview": "Save review",
+        "saved": "Review saved",
+        "saveFailed": "Could not save. Try again.",
+        "lastSaved": "Last saved: {date}",
+        "expiryExpired": "Document expired",
+        "expirySoon": "Expires soon"
       }
     },
     "requests": {

@@ -9,6 +9,7 @@ import Badge from '@/components/ui/Badge'
 import AdminProviderActions from '@/components/forms/AdminProviderActions'
 import { getPlanLabel, dateLocale } from '@/lib/utils'
 import { hasMinimumDocument } from '@/lib/provider-onboarding'
+import { worstExpiryState } from '@/lib/provider-review'
 import type { Metadata } from 'next'
 import type { ProviderPlan, ProviderStatus } from '@/types'
 
@@ -45,6 +46,7 @@ type ProviderDocumentLinks = {
 }
 
 type AdminProviderWithLinks = AdminProviderRow & {
+  expiry: 'none' | 'ok' | 'soon' | 'expired'
   documentLinks: ProviderDocumentLinks
   documentsComplete: boolean
 }
@@ -136,9 +138,16 @@ export default async function AdminProvidersPage({
   const legitimateProviders = (providers ?? []).filter((provider) => provider.users?.role === 'provider')
   const invalidProviderRows = (providers ?? []).filter((provider) => provider.users?.role !== 'provider')
 
+  const { data: reviewRows } = await supabase
+    .from('provider_document_reviews')
+    .select('provider_id, emirates_id_expires_on, license_expires_on')
+    .returns<{ provider_id: string; emirates_id_expires_on: string | null; license_expires_on: string | null }[]>()
+  const reviewByProvider = new Map((reviewRows ?? []).map((row) => [row.provider_id, row]))
+
   const providersWithDocumentState = legitimateProviders.map((provider) => ({
     ...provider,
     documentsComplete: hasMinimumDocument(provider.documents),
+    expiry: worstExpiryState(reviewByProvider.get(provider.id)),
   }))
 
   const filteredProviderRows = providersWithDocumentState.filter((provider) => {
@@ -258,6 +267,8 @@ export default async function AdminProvidersPage({
                             <Badge variant={uploadedCount(provider.documents) === 3 ? 'success' : 'warning'}>
                               {t('review.uploadedCount', { count: uploadedCount(provider.documents) })}
                             </Badge>
+                            {provider.expiry === 'expired' && <Badge variant="danger">{t('review.expiryExpired')}</Badge>}
+                            {provider.expiry === 'soon' && <Badge variant="warning">{t('review.expirySoon')}</Badge>}
                             <Link href={`/admin/providers/${provider.id}`} className="block text-xs font-semibold text-[#0F6E56] hover:underline">
                               {t('review.openReview')}
                             </Link>

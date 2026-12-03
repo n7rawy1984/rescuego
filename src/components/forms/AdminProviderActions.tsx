@@ -10,6 +10,7 @@ interface Props {
   currentStatus: ProviderStatus
   verifiedBadge: boolean
   approveDisabled?: boolean
+  beforeAction?: () => Promise<boolean>
 }
 
 type PendingAction = {
@@ -18,7 +19,7 @@ type PendingAction = {
   requiresNotes?: boolean
 }
 
-export default function AdminProviderActions({ providerId, currentStatus, verifiedBadge, approveDisabled = false }: Props) {
+export default function AdminProviderActions({ providerId, currentStatus, verifiedBadge, approveDisabled = false, beforeAction }: Props) {
   const router = useRouter()
   const t = useTranslations('components.adminProviderActions')
   const [loading, setLoading] = useState(false)
@@ -61,6 +62,15 @@ export default function AdminProviderActions({ providerId, currentStatus, verifi
 
     setLoading(true)
     setError('')
+
+    if (beforeAction) {
+      const saved = await beforeAction()
+      if (!saved) {
+        setError(t('errors.updateFailed'))
+        setLoading(false)
+        return
+      }
+    }
 
     const body: Record<string, unknown> = {
       provider_id: providerId,

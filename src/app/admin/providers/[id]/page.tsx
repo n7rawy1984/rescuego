@@ -7,6 +7,7 @@ import NavbarServer from '@/components/layout/NavbarServer'
 import Badge from '@/components/ui/Badge'
 import ProviderReviewChecklist from '@/components/forms/ProviderReviewChecklist'
 import { getPlanLabel, dateLocale } from '@/lib/utils'
+import { worstExpiryState, type ProviderDocumentReview } from '@/lib/provider-review'
 import type { Metadata } from 'next'
 import type { ProviderPlan, ProviderStatus } from '@/types'
 
@@ -74,6 +75,12 @@ export default async function AdminProviderReviewPage({ params }: { params: Prom
     return { key, label: t(labelKey), path, url: data?.signedUrl ?? null }
   }))
   const uploaded = docs.filter((d) => d.path).length
+  const { data: review } = await supabase
+    .from('provider_document_reviews')
+    .select('emirates_id_approved, license_approved, vehicle_approved, emirates_id_expires_on, license_expires_on, checklist, rejection_reason, admin_notes, reviewed_at')
+    .eq('provider_id', provider.id)
+    .maybeSingle<ProviderDocumentReview>()
+  const expiry = worstExpiryState(review)
 
   return (
     <>
@@ -94,6 +101,8 @@ export default async function AdminProviderReviewPage({ params }: { params: Prom
                 <Badge variant={statusVariant(provider.status)}>{t(`statusLabel.${provider.status}`)}</Badge>
                 <Badge variant="info">{getPlanLabel(provider.plan, locale)}</Badge>
                 <Badge variant={uploaded === 3 ? 'success' : 'warning'}>{t('review.uploadedCount', { count: uploaded })}</Badge>
+                {expiry === 'expired' && <Badge variant="danger">{t('review.expiryExpired')}</Badge>}
+                {expiry === 'soon' && <Badge variant="warning">{t('review.expirySoon')}</Badge>}
                 {provider.verified_badge ? <Badge variant="success">{t('verifiedProvider')}</Badge> : <Badge>{t('notVerified')}</Badge>}
               </div>
             </div>
@@ -130,7 +139,7 @@ export default async function AdminProviderReviewPage({ params }: { params: Prom
           </div>
 
           <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-            <ProviderReviewChecklist providerId={provider.id} currentStatus={provider.status} verifiedBadge={Boolean(provider.verified_badge)} />
+            <ProviderReviewChecklist providerId={provider.id} currentStatus={provider.status} verifiedBadge={Boolean(provider.verified_badge)} initial={review ?? null} />
           </div>
           <p className="text-xs text-slate-400">{t('review.notStoredNote')}</p>
         </div>
