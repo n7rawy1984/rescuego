@@ -7,7 +7,7 @@ import { getProblemLabel } from '@/lib/utils'
 import { BriefcaseBusiness, MapPin, ChevronLeft } from 'lucide-react'
 import Link from 'next/link'
 import type { Metadata } from 'next'
-import { getTranslations } from 'next-intl/server'
+import { getLocale, getTranslations } from 'next-intl/server'
 import type { ProblemType, RequestStatus } from '@/types'
 
 export const metadata: Metadata = {
@@ -39,7 +39,7 @@ type JobDisplayItem = {
   date: string
 }
 
-function getJobDisplay(job: HistoryJobRow, t: Awaited<ReturnType<typeof getTranslations>>): JobDisplayItem {
+function getJobDisplay(job: HistoryJobRow, t: Awaited<ReturnType<typeof getTranslations>>, locale: string): JobDisplayItem {
   const req = job.requests
   const location = req?.location_address ?? t('locationUnavailable')
   const date = job.completed_at ?? req?.cancelled_at ?? req?.created_at ?? null
@@ -50,7 +50,7 @@ function getJobDisplay(job: HistoryJobRow, t: Awaited<ReturnType<typeof getTrans
   if (job.completed_at || req?.status === 'completed') {
     return {
       id: job.id,
-      problemLabel: req?.problem_type ? getProblemLabel(req.problem_type) : t('serviceDefault'),
+      problemLabel: req?.problem_type ? getProblemLabel(req.problem_type, locale) : t('serviceDefault'),
       badgeLabel: t('completed'),
       badgeVariant: 'success',
       location,
@@ -63,7 +63,7 @@ function getJobDisplay(job: HistoryJobRow, t: Awaited<ReturnType<typeof getTrans
     const byCustomer = req.cancellation_actor === 'customer'
     return {
       id: job.id,
-      problemLabel: req?.problem_type ? getProblemLabel(req.problem_type) : t('serviceDefault'),
+      problemLabel: req?.problem_type ? getProblemLabel(req.problem_type, locale) : t('serviceDefault'),
       badgeLabel: byCustomer ? t('customerCancelled') : t('cancelled'),
       badgeVariant: 'default',
       location,
@@ -74,7 +74,7 @@ function getJobDisplay(job: HistoryJobRow, t: Awaited<ReturnType<typeof getTrans
 
   return {
     id: job.id,
-    problemLabel: req?.problem_type ? getProblemLabel(req.problem_type) : t('serviceDefault'),
+    problemLabel: req?.problem_type ? getProblemLabel(req.problem_type, locale) : t('serviceDefault'),
     badgeLabel: t('released'),
     badgeVariant: 'warning',
     location,
@@ -85,6 +85,7 @@ function getJobDisplay(job: HistoryJobRow, t: Awaited<ReturnType<typeof getTrans
 
 export default async function ProviderHistoryPage() {
   const t = await getTranslations('provider.history')
+  const locale = await getLocale()
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect('/auth/login?redirect=/provider/history')
@@ -109,7 +110,7 @@ export default async function ProviderHistoryPage() {
     .returns<HistoryJobRow[]>()
 
   const allJobs = jobs ?? []
-  const items = allJobs.map((job) => getJobDisplay(job, t))
+  const items = allJobs.map((job) => getJobDisplay(job, t, locale))
 
   const completedJobs = allJobs.filter((j) => j.completed_at || j.requests?.status === 'completed')
   const totalEarnings = completedJobs.reduce((sum, j) => sum + (j.requests?.final_price ?? 0), 0)

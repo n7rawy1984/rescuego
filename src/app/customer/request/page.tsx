@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { BatteryCharging, CheckCircle2, Clock3, HelpCircle, History, LocateFixed, MapPin, PhoneCall, ShieldCheck, Truck, Wrench } from 'lucide-react'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import Navbar from '@/components/layout/Navbar'
 import Button from '@/components/ui/Button'
 import Input from '@/components/ui/Input'
@@ -101,6 +101,7 @@ export default function RequestPage() {
   const justCancelledRef = useRef(false)
   const fetchInFlightRef = useRef(false)
   const t = useTranslations('customer.request')
+  const locale = useLocale()
   const commonT = useTranslations('common')
 
   useEffect(() => {
@@ -543,7 +544,7 @@ export default function RequestPage() {
               <div className="mb-5 rounded-2xl border border-slate-100 bg-slate-50 p-4">
                 <div className="flex items-center gap-2 font-semibold text-slate-950">
                   <CheckCircle2 className="h-5 w-5 text-[#1D9E75]" aria-hidden="true" />
-                  {getProblemLabel(completedUnratedRequest.request.problem_type)}
+                  {getProblemLabel(completedUnratedRequest.request.problem_type, locale)}
                 </div>
                 <p className="mt-1 text-sm text-slate-500">
                   {t('providerLabel', { name: completedUnratedRequest.provider_name ?? t('providerAssignedDefault') })}
@@ -632,7 +633,7 @@ export default function RequestPage() {
                     <MapPin className="h-5 w-5" aria-hidden="true" />
                   </div>
                   <div className="min-w-0">
-                    <div className="text-sm font-semibold text-slate-950">{getProblemLabel(visibleRequest.problem_type)}</div>
+                    <div className="text-sm font-semibold text-slate-950">{getProblemLabel(visibleRequest.problem_type, locale)}</div>
                     <div className="mt-1 break-words text-sm text-slate-500">{visibleRequest.location_address ?? t('locationNotRecorded')}</div>
                   </div>
                 </div>
