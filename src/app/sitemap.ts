@@ -13,5 +13,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${baseUrl}/recovery/sharjah`, lastModified: '2025-06-01', changeFrequency: 'weekly', priority: 0.8 },
     { url: `${baseUrl}/recovery/ajman`, lastModified: '2025-06-01', changeFrequency: 'weekly', priority: 0.7 },
     { url: `${baseUrl}/recovery/ras-al-khaimah`, lastModified: '2025-06-01', changeFrequency: 'weekly', priority: 0.7 },
+    { url: `${baseUrl}/recovery/fujairah`, lastModified: '2025-06-01', changeFrequency: 'weekly', priority: 0.7 },
+    { url: `${baseUrl}/recovery/umm-al-quwain`, lastModified: '2025-06-01', changeFrequency: 'weekly', priority: 0.7 },
   ]
 }
