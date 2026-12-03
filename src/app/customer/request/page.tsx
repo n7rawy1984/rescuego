@@ -415,7 +415,7 @@ export default function RequestPage() {
           setError('')
           return
         }
-        setError(data?.code === 'outside_uae' ? t('outsideUae') : (data?.error ?? t('submitError')))
+        setError(data?.code === 'outside_uae' ? t('outsideUae') : data?.code === 'uae_phone_required' ? t('uaePhoneRequired') : (data?.error ?? t('submitError')))
         setLoading(false)
         return
       }
