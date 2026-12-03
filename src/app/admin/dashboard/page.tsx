@@ -62,7 +62,7 @@ export default async function AdminDashboardPage() {
     supabase.from('users').select('*', { count: 'exact', head: true }).eq('role', 'customer'),
     supabase.from('users').select('*', { count: 'exact', head: true }).eq('role', 'provider'),
     supabase.from('providers').select('*', { count: 'exact', head: true }).eq('status', 'active'),
-    supabase.from('providers').select('*', { count: 'exact', head: true }).eq('status', 'pending'),
+    supabase.from('providers').select('*', { count: 'exact', head: true }).in('status', ['pending', 'under_review']),
     supabase.from('providers').select('*', { count: 'exact', head: true }).eq('status', 'suspended'),
     supabase.from('requests').select('*', { count: 'exact', head: true }).eq('status', 'open'),
     supabase.from('requests').select('*', { count: 'exact', head: true }).eq('status', 'accepted'),

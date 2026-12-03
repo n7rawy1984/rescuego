@@ -301,12 +301,15 @@ export default function RequestPage() {
   }
 
   function resetAfterRating() {
+    // F11: let the rating confirmation stay visible briefly before the form resets.
     const currentPhone = phone
-    resetForm()
-    setPhone(currentPhone)
-    setUnratedJobsCount((current) => Math.max(0, current - 1))
-    justCancelledRef.current = false
-    void loadRequestState().catch(() => undefined)
+    window.setTimeout(() => {
+      resetForm()
+      setPhone(currentPhone)
+      setUnratedJobsCount((current) => Math.max(0, current - 1))
+      justCancelledRef.current = false
+      void loadRequestState().catch(() => undefined)
+    }, 3000)
   }
 
   function useMyLocation() {
