@@ -1,4 +1,5 @@
 import { redirect } from 'next/navigation'
+import Link from 'next/link'
 import { getLocale, getTranslations } from 'next-intl/server'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
@@ -59,6 +60,10 @@ const FILTERS: { id: ProviderFilter; labelKey: string }[] = [
   { id: 'suspended', labelKey: 'filters.suspended' },
   { id: 'missing-documents', labelKey: 'filters.missingDocuments' },
 ]
+
+function uploadedCount(documents: AdminProviderRow['documents']): number {
+  return [documents?.emirates_id_url, documents?.license_url, documents?.vehicle_photo_url].filter(Boolean).length
+}
 
 const REVIEW_STATUSES: ProviderStatus[] = ['pending', 'under_review']
 
@@ -250,9 +255,12 @@ export default async function AdminProvidersPage({
                         </td>
                         <td className="px-5 py-4">
                           <div className="min-w-52 space-y-1.5">
-                            <Badge variant={provider.documentsComplete ? 'success' : 'warning'}>
-                              {provider.documentsComplete ? t('documentsComplete') : t('missingDocuments')}
+                            <Badge variant={uploadedCount(provider.documents) === 3 ? 'success' : 'warning'}>
+                              {t('review.uploadedCount', { count: uploadedCount(provider.documents) })}
                             </Badge>
+                            <Link href={`/admin/providers/${provider.id}`} className="block text-xs font-semibold text-[#0F6E56] hover:underline">
+                              {t('review.openReview')}
+                            </Link>
                             <div className="flex flex-col gap-1 pt-1">
                               {DOCUMENT_SLOTS.map(({ key, labelKey }) => {
                                 const url = provider.documentLinks[key]

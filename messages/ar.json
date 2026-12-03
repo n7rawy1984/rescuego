@@ -818,7 +818,7 @@
       "verifiedProviders": "مقدمو خدمة موثّقون",
       "verifiedProvidersDesc": "تفاصيلك الدقيقة تُشارك فقط بعد التعيين.",
       "locationSupported": "دعم الموقع",
-      "locationSupportedDesc": "استخدم GPS أو أدخل معلماً واضحاً يدوياً.",
+      "locationSupportedDesc": "شارك موقعك عبر GPS، ويمكنك إضافة معلم واضح للمساعدة.",
       "directContact": "تواصل مباشر",
       "directContactDesc": "مقدم الخدمة المعيّن يمكنه الاتصال لتنسيق الوصول.",
       "stepIssue": "المشكلة",
@@ -1602,7 +1602,28 @@
       "notVerified": "غير موثّق",
       "noProvidersTitle": "لا يوجد مقدمو خدمة",
       "noProvidersDescription": "لا يوجد مقدمو خدمة يطابقون الفلتر المحدد.",
-      "notUploaded": "لم يُرفع"
+      "notUploaded": "لم يُرفع",
+      "review": {
+        "back": "العودة إلى مقدمي الخدمة",
+        "uploadedCount": "{count} من 3 مستندات",
+        "openReview": "مراجعة المستندات",
+        "registered": "تاريخ التسجيل: {date}",
+        "openFull": "فتح بالحجم الكامل",
+        "notUploadedWarning": "لم يرفع مقدم الخدمة هذا المستند",
+        "linkFailed": "تعذر تحميل المستند. أعد تحميل الصفحة.",
+        "checklistTitle": "قائمة المراجعة",
+        "checklistHint": "أكّد كل بند بعد فحص المستندات أعلاه، وبعدها يُفعَّل زر القبول.",
+        "checklistOptional": "القائمة للمرجع فقط لهذا الحساب.",
+        "approveLocked": "زر القبول مقفل حتى تؤكد كل البنود.",
+        "items": {
+          "nameMatches": "الاسم في الهوية يطابق اسم الحساب",
+          "idNotExpired": "الهوية الإماراتية سارية وغير منتهية",
+          "licenseValid": "رخصة القيادة سارية ونوعها مناسب",
+          "vehicleOk": "صورة المركبة واضحة وتظهر اللوحة ونوع المركبة",
+          "phoneOk": "رقم الهاتف يخص مقدم الخدمة"
+        },
+        "notStoredNote": "ملاحظة: تأكيدات القائمة تُستخدم لفتح زر القبول فقط ولا تُحفظ. ملاحظات القبول أو الرفض تُحفظ من نافذة التأكيد."
+      }
     },
     "requests": {
       "eyebrow": "الطلبات التشغيلية",
