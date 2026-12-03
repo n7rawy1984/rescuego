@@ -741,7 +741,7 @@ export default function RequestPage() {
 
               <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-start">
                 <p className="text-sm text-amber-800">
-                  <strong>Tip:</strong> {isOpen || isQuoted || isPendingPayment ? t('tip') : t('tipAssigned')}
+                  <strong>{t('tipLabel')}</strong> {isOpen || isQuoted || isPendingPayment ? t('tip') : t('tipAssigned')}
                 </p>
               </div>
 
@@ -1047,7 +1047,7 @@ export default function RequestPage() {
               <div className="flex flex-col gap-3 rounded-2xl border border-slate-100 bg-slate-50 p-4 sm:p-5">
                 <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
                   <span className="text-sm text-slate-500">{t('problemLabel')}</span>
-                  <span className="font-semibold capitalize text-slate-800">{problemType?.replace('_', ' ')}</span>
+                  <span className="font-semibold text-slate-800">{problemType ? getProblemLabel(problemType, locale) : ''}</span>
                 </div>
                 <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between">
                   <span className="text-sm text-slate-500">{t('locationLabel')}</span>
