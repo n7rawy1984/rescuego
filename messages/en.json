@@ -1836,5 +1836,10 @@
     "phoneTaken": "This number is already registered. Log in from the login page.",
     "generic": "Could not start right now. Try again or call us.",
     "lastRequest": "Your last request on this device: #{id}. If you lose the request page, call us with this number."
+  },
+  "whatsapp": {
+    "label": "Send location on WhatsApp",
+    "hint": "Prefer WhatsApp? Send your location and phone number and we will take it from there.",
+    "message": "Hello RescueGo, I need roadside help. My location (please share your live location pin) and phone number:"
   }
 }

@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { BatteryCharging, CheckCircle2, Clock3, HelpCircle, History, LocateFixed, MapPin, PhoneCall, ShieldCheck, Truck, Wrench } from 'lucide-react'
 import { useLocale, useTranslations } from 'next-intl'
 import Navbar from '@/components/layout/Navbar'
+import WhatsAppButton from '@/components/layout/WhatsAppButton'
 import Button from '@/components/ui/Button'
 import Input from '@/components/ui/Input'
 import RatingForm from '@/components/forms/RatingForm'
@@ -884,6 +885,7 @@ export default function RequestPage() {
             </div>
           )}
 
+          <WhatsAppButton className="mb-4" />
           <div className="mb-6 rounded-3xl border border-[#DDE7EE] bg-white p-5 shadow-xl shadow-slate-200/50 sm:p-6">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
               <div>

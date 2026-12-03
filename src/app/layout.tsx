@@ -1,3 +1,4 @@
+import { WhatsAppFloat } from '@/components/layout/WhatsAppButton'
 import { SITE_URL } from '@/lib/site'
 import type { Metadata, Viewport } from 'next'
 import { Cairo } from 'next/font/google'
@@ -117,6 +118,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <NextIntlClientProvider messages={messages}>
           <ClientProviders>
             {children}
+            <WhatsAppFloat />
           </ClientProviders>
         </NextIntlClientProvider>
       </body>
