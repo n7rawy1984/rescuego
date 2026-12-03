@@ -266,6 +266,7 @@ export default async function ProviderDashboardPage({
     activeRequestResult,
     pendingPaymentRequestResult,
     providerLocationResult,
+    ratingsCountResult,
     recentJobsResult,
   ] = await Promise.all([
     operationalReady
@@ -296,6 +297,12 @@ export default async function ProviderDashboardPage({
         .eq('provider_id', user.id)
         .maybeSingle<ProviderLocationRow>()
       : Promise.resolve({ data: null }),
+    operationalReady
+      ? admin
+        .from('ratings')
+        .select('id', { count: 'exact', head: true })
+        .eq('provider_id', user.id)
+      : Promise.resolve({ count: 0 }),
     operationalReady
       ? supabase
         .from('jobs')
@@ -569,10 +576,10 @@ export default async function ProviderDashboardPage({
           <ProviderDashboardHeader
             name={provider.users?.name?.split(' ')[0] ?? t('providerDefault')}
             rating={provider.rating}
+            hasRatings={Boolean(ratingsCountResult.count)}
             status={provider.status}
             planLabel={getPlanLabel(provider.plan, locale)}
             verified={provider.verified_badge}
-            hasRecentJobs={Boolean(recentJobs?.length)}
           />
 
           {/* REALTIME REFRESH */}
@@ -882,7 +889,7 @@ export default async function ProviderDashboardPage({
                           currentStatus={activeRequest.status}
                         />
                       )}
-                      {(activeRequest.status === 'in_progress' || activeRequest.status === 'arrived') && (
+                      {activeRequest.status === 'in_progress' && (
                         <CompleteJobForm requestId={activeRequest.id} />
                       )}
                       {activeRequest.status !== 'in_progress' && (

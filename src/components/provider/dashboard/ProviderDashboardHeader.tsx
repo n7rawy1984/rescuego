@@ -6,19 +6,19 @@ import type { ProviderStatus } from '@/types'
 type Props = {
   name: string
   rating: number
+  hasRatings: boolean
   status: ProviderStatus
   planLabel: string
   verified: boolean
-  hasRecentJobs: boolean
 }
 
 export default async function ProviderDashboardHeader({
   name,
   rating,
+  hasRatings,
   status,
   planLabel,
   verified,
-  hasRecentJobs,
 }: Props) {
   const t = await getTranslations('components.providerDashboardHeader')
   const roundedRating = Math.round(rating)
@@ -67,26 +67,30 @@ export default async function ProviderDashboardHeader({
 
       <div className="shrink-0">
         <div className="rounded-xl border border-amber-200 bg-[#FAEEDA] px-5 py-4">
-          <div className="flex items-center gap-1">
-            {[1, 2, 3, 4, 5].map((star) => (
-              <Star
-                key={star}
-                className={`h-5 w-5 ${
-                  star <= roundedRating ? 'fill-amber-500 text-amber-500' : 'text-amber-200'
-                }`}
-                aria-hidden="true"
-              />
-            ))}
-            <span className="ms-2 text-2xl font-semibold text-amber-950">
-              {rating.toFixed(1)}
-            </span>
-          </div>
-          <p className="mt-1 text-sm text-amber-800">{t('yourRating')}</p>
-          {!hasRecentJobs ? (
-            <p className="mt-1 text-xs text-amber-700">
-              {t('firstReviewsDescription')}
-            </p>
-          ) : null}
+          {hasRatings ? (
+            <>
+              <div className="flex items-center gap-1">
+                {[1, 2, 3, 4, 5].map((star) => (
+                  <Star
+                    key={star}
+                    className={`h-5 w-5 ${
+                      star <= roundedRating ? 'fill-amber-500 text-amber-500' : 'text-amber-200'
+                    }`}
+                    aria-hidden="true"
+                  />
+                ))}
+                <span className="ms-2 text-2xl font-semibold text-amber-950">
+                  {rating.toFixed(1)}
+                </span>
+              </div>
+              <p className="mt-1 text-sm text-amber-800">{t('yourRating')}</p>
+            </>
+          ) : (
+            <>
+              <p className="text-lg font-semibold text-amber-950">{t('newProvider')}</p>
+              <p className="mt-1 text-xs text-amber-700">{t('firstReviewsDescription')}</p>
+            </>
+          )}
         </div>
       </div>
     </section>
