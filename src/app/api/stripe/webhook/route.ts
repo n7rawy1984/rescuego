@@ -318,11 +318,16 @@ function resolveSubscriptionPeriod(subscription: Stripe.Subscription): {
     return Boolean(priceId && PLAN_BY_PRICE_ID.has(priceId))
   })
 
-  if (matched.length !== 1) {
+  // F4: subscriptions created with inline AED price_data (no env price ID)
+  // never match PLAN_BY_PRICE_ID. A single-item subscription still has one
+  // obvious billing period; plan resolution already falls back to metadata.
+  const effective = matched.length === 1 ? matched : matched.length === 0 && items.length === 1 ? items : []
+
+  if (effective.length !== 1) {
     return { periodStart: null, periodEnd: null, matchedItemCount: matched.length }
   }
 
-  const item = matched[0] as Stripe.SubscriptionItem & {
+  const item = effective[0] as Stripe.SubscriptionItem & {
     current_period_start: number
     current_period_end: number
   }

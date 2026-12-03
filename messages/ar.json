@@ -306,8 +306,8 @@
       "description": "أدر التوفر والمهام النشطة والطلبات القريبة وجاهزية الحساب من لوحة تحكم واحدة.",
       "trustedPartner": "شريك موثوق",
       "yourRating": "تقييمك",
-      "firstReviewsDescription": "أكمل أولى مهامك لبدء بناء تقييمات العملاء."
-      "newProvider": "مقدم خدمة جديد",
+      "firstReviewsDescription": "أكمل أولى مهامك لبدء بناء تقييمات العملاء.",
+      "newProvider": "مقدم خدمة جديد"
     },
     "providerRecentActivity": {
       "title": "النشاط الأخير",
