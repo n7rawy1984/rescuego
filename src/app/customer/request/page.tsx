@@ -872,8 +872,8 @@ export default function RequestPage() {
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wide text-[#0F6E56]">{t('pageEyebrow')}</p>
-                <h1 className="mt-1 text-3xl font-semibold tracking-tight text-slate-950">{t('pageTitle')}</h1>
-                <p className="mt-2 max-w-xl text-sm leading-6 text-slate-500">
+                <h1 className="mt-1 text-2xl font-semibold sm:text-3xl tracking-tight text-slate-950">{t('pageTitle')}</h1>
+                <p className="mt-2 hidden max-w-xl text-sm leading-6 text-slate-500 sm:block">
                   {t('pageSubtitle')}
                 </p>
               </div>
@@ -885,7 +885,7 @@ export default function RequestPage() {
                 {t('requestHistory')}
               </Link>
             </div>
-            <div className="mt-5 grid gap-3 sm:grid-cols-3">
+            <div className="mt-5 hidden gap-3 sm:grid sm:grid-cols-3">
               <div className="rounded-2xl border border-slate-100 bg-slate-50 p-4">
                 <ShieldCheck className="h-5 w-5 text-[#1D9E75]" aria-hidden="true" />
                 <p className="mt-2 text-sm font-semibold text-slate-800">{t('verifiedProviders')}</p>
@@ -902,7 +902,7 @@ export default function RequestPage() {
                 <p className="mt-1 text-xs leading-5 text-slate-500">{t('directContactDesc')}</p>
               </div>
             </div>
-            <div className="mt-6 grid gap-2 sm:grid-cols-3" aria-label={`${t('stepLabel')} ${step} ${t('stepOf')} 3`}>
+            <div className="mt-4 grid grid-cols-3 gap-2 sm:mt-6" aria-label={`${t('stepLabel')} ${step} ${t('stepOf')} 3`}>
               {[
                 ['1', t('stepIssue')],
                 ['2', t('stepLocation')],
@@ -944,9 +944,9 @@ export default function RequestPage() {
                     <button
                       key={opt.type}
                       onClick={() => setProblemType(opt.type)}
-                      className={`min-h-32 rounded-2xl border p-5 text-start transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D9E75] ${problemType === opt.type ? 'border-[#1D9E75] bg-[#E1F5EE] shadow-sm' : 'border-slate-200 bg-white hover:border-[#9FE1CB] hover:bg-[#E1F5EE]/30'}`}
+                      className={`min-h-24 rounded-2xl border p-4 text-start sm:min-h-32 sm:p-5 transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D9E75] ${problemType === opt.type ? 'border-[#1D9E75] bg-[#E1F5EE] shadow-sm' : 'border-slate-200 bg-white hover:border-[#9FE1CB] hover:bg-[#E1F5EE]/30'}`}
                     >
-                      <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-[#E1F5EE] text-[#0F6E56]">
+                      <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-[#E1F5EE] text-[#0F6E56] sm:mb-4">
                         <Icon className="h-5 w-5" aria-hidden="true" />
                       </div>
                       <div className="font-semibold text-slate-800">{t(opt.labelKey)}</div>
@@ -985,7 +985,7 @@ export default function RequestPage() {
               <p className="-mt-2 text-xs text-slate-500">
                 {t('phoneHint')}
               </p>
-              <div className="rounded-2xl border border-slate-100 bg-slate-50 p-4">
+              <div className={`rounded-2xl border border-slate-100 bg-slate-50 p-4 ${coords ? '' : 'sticky bottom-3 z-10 shadow-lg sm:static sm:shadow-none'}`}>
                 <Button variant="outline" onClick={useMyLocation} loading={locationLoading} className="min-h-11 w-full bg-white">
                   <LocateFixed className="me-2 h-4 w-4" aria-hidden="true" />
                   {t('useMyLocation')}

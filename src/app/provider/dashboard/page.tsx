@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation'
-import { MapPin, ShieldCheck } from 'lucide-react'
+import { MapPin } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import NavbarServer from '@/components/layout/NavbarServer'
@@ -594,14 +594,6 @@ export default async function ProviderDashboardPage({
             />
           )}
 
-          {/* OPERATIONAL READY NOTICE */}
-          {operationalReady && (
-            <div className="mb-6 flex max-w-3xl items-center gap-3 rounded-lg border border-[#9FE1CB] bg-[#E1F5EE] px-4 py-3 text-sm text-[#0F6E56]">
-              <ShieldCheck className="h-5 w-5 shrink-0" aria-hidden="true" />
-              <span>{t('activeDispatchNotice')}</span>
-            </div>
-          )}
-
           {/* ONBOARDING CHECKLIST */}
           <ProviderOnboardingChecklist
             name={provider.users?.name ?? null}
@@ -667,63 +659,6 @@ export default async function ProviderDashboardPage({
                   providerPlan={provider.plan}
                 />
               </div>
-              {/* STAT CARDS */}
-              <ProviderStatsGrid
-                jobsThisMonth={provider.jobs_this_month}
-                planLabel={getPlanLabel(provider.plan, locale)}
-                isPayPerJob={allowance.isPayPerJob}
-                isUnlimited={allowance.isUnlimited}
-                remainingJobs={allowance.remaining}
-                totalEarnings={totalEarnings}
-              />
-
-              {/* UPGRADE BANNER */}
-              {upgradePrompt && (
-                <ProviderUpgradeNotice
-                  title={upgradePrompt.title}
-                  subtitle={upgradePrompt.subtitle}
-                  creditNote={upgradePrompt.creditNote}
-                  href={upgradePrompt.href}
-                  label={upgradePrompt.label}
-                />
-              )}
-
-              {/* BUSINESS PLAN NOTICE */}
-              {provider.plan === 'business' && (
-                <div className="mb-6 rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
-                  <p className="text-sm font-semibold text-slate-800">{t('highestPlanTitle')}</p>
-                  <p className="mt-0.5 text-xs text-slate-500">{t('highestPlanDesc')}</p>
-                </div>
-              )}
-
-              {/* PPJ RECOVERY CREDITS */}
-              {(provider.ppj_recovery_credits ?? 0) > 0 && (
-                <Card className="mb-6 border-green-200 bg-green-50 shadow-sm">
-                  <CardBody>
-                    <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                      <div>
-                        <h2 className="font-semibold text-green-900">
-                          {provider.ppj_recovery_credits === 1
-                            ? t('oneRecoveryCredit')
-                            : t('multipleRecoveryCredits', { count: provider.ppj_recovery_credits! })}
-                        </h2>
-                        <p className="mt-1 text-sm text-green-800">
-                          {provider.plan === 'pay_per_job' ? t('recoveryCreditsDesc') : t('recoveryCreditsKeptDesc')}
-                        </p>
-                        <p className="mt-1 text-xs text-green-700">
-                          {provider.plan === 'pay_per_job' ? t('nextPpjCredit') : t('recoveryCreditsKeptNote')}
-                        </p>
-                      </div>
-                      <Badge variant="success" className="w-fit">
-                        {provider.ppj_recovery_credits === 1
-                          ? t('creditCount', { count: provider.ppj_recovery_credits! })
-                          : t('creditCountPlural', { count: provider.ppj_recovery_credits! })}
-                      </Badge>
-                    </div>
-                  </CardBody>
-                </Card>
-              )}
-
               {/* PAYMENT FINALIZING */}
               {paymentFinalizing && (
                 <Card className="mb-6 border-amber-200 bg-amber-50 shadow-sm">
@@ -913,6 +848,51 @@ export default async function ProviderDashboardPage({
                 providerEmirate={providerUaeLocation?.emirate ?? null}
                 providerArea={providerUaeLocation?.area ?? null}
               />
+
+              {/* STAT CARDS */}
+              <ProviderStatsGrid
+                jobsThisMonth={provider.jobs_this_month}
+                planLabel={getPlanLabel(provider.plan, locale)}
+                isPayPerJob={allowance.isPayPerJob}
+                isUnlimited={allowance.isUnlimited}
+                remainingJobs={allowance.remaining}
+                totalEarnings={totalEarnings}
+              />
+
+              {/* UPGRADE BANNER */}
+              {upgradePrompt && (
+                <ProviderUpgradeNotice
+                  title={upgradePrompt.title}
+                  subtitle={upgradePrompt.subtitle}
+                  creditNote={upgradePrompt.creditNote}
+                  href={upgradePrompt.href}
+                  label={upgradePrompt.label}
+                />
+              )}
+
+              {/* BUSINESS PLAN NOTICE */}
+              {provider.plan === 'business' && (
+                <div className="mb-6 rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+                  <p className="text-sm font-semibold text-slate-800">{t('highestPlanTitle')}</p>
+                  <p className="mt-0.5 text-xs text-slate-500">{t('highestPlanDesc')}</p>
+                </div>
+              )}
+
+              {/* PPJ RECOVERY CREDITS */}
+              {(provider.ppj_recovery_credits ?? 0) > 0 && (
+                <div className="mb-6 flex items-center justify-between gap-3 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-900">
+                  <span className="font-medium">
+                    {provider.ppj_recovery_credits === 1
+                      ? t('oneRecoveryCredit')
+                      : t('multipleRecoveryCredits', { count: provider.ppj_recovery_credits! })}
+                  </span>
+                  <Badge variant="success" className="w-fit shrink-0">
+                    {provider.ppj_recovery_credits === 1
+                      ? t('creditCount', { count: provider.ppj_recovery_credits! })
+                      : t('creditCountPlural', { count: provider.ppj_recovery_credits! })}
+                  </Badge>
+                </div>
+              )}
 
               {/* RECENT ACTIVITY */}
               <ProviderRecentActivitySection items={recentActivityItems} />
