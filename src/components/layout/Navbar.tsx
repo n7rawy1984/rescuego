@@ -206,7 +206,11 @@ export default function Navbar({
           <Link href="/pricing" className={`${baseNavLink} ${pathname === '/pricing' ? activeNavLink : ''}`}>{t('pricing')}</Link>
           <Link href="/about" className={`${baseNavLink} ${pathname === '/about' ? activeNavLink : ''}`}>{t('about')}</Link>
           {role === 'admin' && !loadError && !loading && (
-            <Link href="/admin/providers" className={`${baseNavLink} ${pathname.startsWith('/admin') ? activeNavLink : ''}`}>{t('dashboard')}</Link>
+            <>
+              {[['/admin/requests','requests'],['/admin/providers','providers'],['/admin/revenue','revenue']].map(([href, key]) => (
+                <Link key={href} href={href} className={`${baseNavLink} ${pathname.startsWith(href) ? activeNavLink : ''}`}>{t(key)}</Link>
+              ))}
+            </>
           )}
           {loadError ? (
             <div className="flex items-center gap-3">
@@ -282,7 +286,11 @@ export default function Navbar({
           <Link href="/pricing" className={`rounded-lg px-3 py-3 font-medium transition-colors hover:bg-[#E1F5EE] hover:text-[#0F6E56] ${pathname === '/pricing' ? activeNavLink : 'text-slate-700'}`} onClick={() => setOpen(false)}>{t('pricing')}</Link>
           <Link href="/about" className={`rounded-lg px-3 py-3 font-medium transition-colors hover:bg-[#E1F5EE] hover:text-[#0F6E56] ${pathname === '/about' ? activeNavLink : 'text-slate-700'}`} onClick={() => setOpen(false)}>{t('about')}</Link>
           {role === 'admin' && !loadError && !loading && (
-            <Link href="/admin/providers" className={`rounded-lg px-3 py-3 font-medium transition-colors hover:bg-[#E1F5EE] hover:text-[#0F6E56] ${pathname.startsWith('/admin') ? activeNavLink : 'text-slate-700'}`} onClick={() => setOpen(false)}>{t('dashboard')}</Link>
+            <>
+              {[['/admin/requests','requests'],['/admin/providers','providers'],['/admin/revenue','revenue']].map(([href, key]) => (
+                <Link key={href} href={href} className={`rounded-lg px-3 py-3 font-medium transition-colors hover:bg-[#E1F5EE] hover:text-[#0F6E56] ${pathname.startsWith(href) ? activeNavLink : 'text-slate-700'}`} onClick={() => setOpen(false)}>{t(key)}</Link>
+              ))}
+            </>
           )}
           {loadError ? (
             <div className="rounded-lg border border-red-100 bg-red-50 p-3">
