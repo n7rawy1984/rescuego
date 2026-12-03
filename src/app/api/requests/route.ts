@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse, after } from 'next/server'
+import { normalizeUaeMobile } from '@/lib/uae-phone'
 import { sendNewRequestAlert } from '@/lib/request-alert'
 import { z } from 'zod'
 import { createAdminClient } from '@/lib/supabase/admin'
@@ -266,6 +267,18 @@ export async function POST(req: NextRequest) {
 
   if (authError || !user) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  }
+
+  // UAE mobile numbers only (05x / +9715x). Existing profiles with other numbers
+  // keep working elsewhere; they just have to enter a UAE mobile to request help.
+  if (!normalizeUaeMobile(parsed.data.phone)) {
+    return NextResponse.json(
+      {
+        error: 'Please enter a UAE mobile number (for example 0501234567). / من فضلك أدخل رقم موبايل إماراتي (مثال 0501234567).',
+        code: 'uae_phone_required',
+      },
+      { status: 422 }
+    )
   }
 
   // Service area: the submitted coordinates must be inside the UAE. IP country is
