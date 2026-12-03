@@ -34,3 +34,9 @@ Error on every preview: "Hobby accounts are limited to daily cron jobs. This cro
 - Dec 2-3, 2026: all 8 preview builds fail with "Hobby accounts are limited to daily cron jobs".
 - Not confirmed (guess): Pro ended after the July refund and the team is now Hobby. The Jul 21/24 deploys may have gone through in a grace period. Check team Settings > Billing for the current plan name, and project Settings > Cron Jobs for whether the 4 crons are active and their last run times.
 - Why it matters: if crons are not running, selection expiry, SLA release and PPJ payment timeout run only on user actions, not on schedule. Code on prod is current (only docs changed after Jul 24).
+
+## Arrived state: "start job" and "complete job" shown together (F8)
+The API allows completing from `arrived` (code allows accepted/en_route/arrived/in_progress), so showing both buttons looks deliberate for quick jobs. Not changed. Decide: keep, or require "start" before "complete". Also F23: admin totals include my TEST data, an `is_test` flag needs a DB change, so it waits for you.
+
+## Preview testing blocked
+Vercel preview URLs sit behind Vercel SSO login, so PR #2, #3 and #5 were build-checked only, not clicked through. Testing them live needs either a Vercel login on the owning account or merging and testing on production.
