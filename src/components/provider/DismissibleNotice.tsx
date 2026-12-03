@@ -45,7 +45,7 @@ export default function DismissibleNotice({ storageKey, dismissLabel, children }
         type="button"
         onClick={handleDismiss}
         aria-label={dismissLabel}
-        className="absolute end-3 top-3 z-10 rounded-full p-1 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600 focus:outline-none focus:ring-2 focus:ring-slate-300"
+        className="absolute end-1 top-1 z-10 rounded-full p-3 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600 focus:outline-none focus:ring-2 focus:ring-slate-300"
       >
         <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />

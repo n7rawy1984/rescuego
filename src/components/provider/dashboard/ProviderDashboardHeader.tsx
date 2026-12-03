@@ -54,7 +54,7 @@ export default async function ProviderDashboardHeader({
           </span>
           <Link
             href="/provider/plan"
-            className="inline-flex items-center rounded-full bg-[#E6F1FB] px-3 py-1 text-xs font-medium text-[#185FA5] hover:bg-[#d0e6f9] transition-colors"
+            className="relative inline-flex items-center after:absolute after:-inset-2 after:content-[''] rounded-full bg-[#E6F1FB] px-3 py-1 text-xs font-medium text-[#185FA5] hover:bg-[#d0e6f9] transition-colors"
           >
             {planLabel}
           </Link>
