@@ -1,4 +1,5 @@
 'use client'
+import { PILOT_MODE } from '@/lib/pilot'
 import { formatAed } from '@/lib/currency'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
@@ -148,11 +149,11 @@ export default function RequestPage() {
         setStatusMessage(t('providerReassigned'))
       }
       assignedRequestRef.current = nextActiveRequest?.accepted_by ? nextActiveRequest.id : null
-      setCompletedUnratedRequest(activeData?.completed_unrated_request ?? null)
+      setCompletedUnratedRequest(PILOT_MODE ? null : (activeData?.completed_unrated_request ?? null))
       setActiveRequest(nextActiveRequest)
       setRequestId(nextActiveRequest?.id ?? '')
       setLateCancellations24h(activeData?.late_cancellations_24h ?? 0)
-      setUnratedJobsCount(activeData?.unrated_jobs_count ?? 0)
+      setUnratedJobsCount(PILOT_MODE ? 0 : (activeData?.unrated_jobs_count ?? 0))
       if (activeData?.customer_phone) setPhone(activeData.customer_phone)
       setInitialRequestError('')
     } finally {
@@ -615,7 +616,7 @@ export default function RequestPage() {
             ? t('providerAcceptedTitle')
             : t('serviceInProgress')
     const description = isOpen
-      ? t('requestLive')
+      ? (PILOT_MODE ? t('pilotRequestLive') : t('requestLive'))
       : isQuoted
         ? t('selectBestQuote')
         : isPendingPayment
@@ -644,7 +645,7 @@ export default function RequestPage() {
                 </div>
                 <div className="mx-auto mb-3 inline-flex items-center gap-2 rounded-full bg-[#E1F5EE] px-3 py-1 text-xs font-semibold text-[#0F6E56]">
                   <span className="h-2 w-2 rounded-full bg-[#1D9E75]" aria-hidden="true" />
-                  {isOpen ? t('searchingProvider')
+                  {isOpen ? (PILOT_MODE ? t('pilotTracking') : t('searchingProvider'))
                     : isQuoted ? t('quotesAvailable')
                     : isPendingPayment ? t('awaitingPaymentBadge')
                     : visibleRequest.status === 'en_route' ? t('providerOnWay')
@@ -698,13 +699,13 @@ export default function RequestPage() {
                 <div className="rounded-2xl border border-[#9FE1CB] bg-[#E1F5EE] p-4 text-start">
                   <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                     <div>
-                      <div className="text-xs font-semibold uppercase tracking-wide text-[#0F6E56]">{t('assignedProvider')}</div>
+                      <div className="text-xs font-semibold uppercase tracking-wide text-[#0F6E56]">{PILOT_MODE ? t('pilotOperatorLabel') : t('assignedProvider')}</div>
                       <div className="mt-1 text-base font-semibold text-slate-950">
-                        {visibleRequest.provider_name ?? t('providerAssignedDefault')}
+                        {PILOT_MODE ? t('pilotOperatorContact') : (visibleRequest.provider_name ?? t('providerAssignedDefault'))}
                       </div>
-                      <p className="mt-1 text-xs text-[#0F6E56]">{t('keepPhoneNearby')}</p>
+                      <p className="mt-1 text-xs text-[#0F6E56]">{PILOT_MODE ? t('pilotKeepPhone') : t('keepPhoneNearby')}</p>
                     </div>
-                    {visibleRequest.provider_phone ? (
+                    {!PILOT_MODE && visibleRequest.provider_phone ? (
                       <a
                         href={`tel:${visibleRequest.provider_phone}`}
                         className="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-[#1D9E75] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#0F6E56] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D9E75] focus-visible:ring-offset-2 sm:w-auto"
@@ -752,6 +753,8 @@ export default function RequestPage() {
                     </p>
                   </div>
                 </div>
+                {!PILOT_MODE && (
+                  <>
                 <div className="flex items-start gap-3">
                   <div className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ${visibleRequest.status === 'in_progress' ? 'bg-[#1D9E75] text-white' : 'bg-slate-200 text-slate-500'}`}>4</div>
                   <div>
@@ -766,12 +769,14 @@ export default function RequestPage() {
                     <p className="text-xs text-slate-500">{t('step5Desc')}</p>
                   </div>
                 </div>
+                  </>
+                )}
                 </div>
               </div>
 
               <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-start">
                 <p className="text-sm text-amber-800">
-                  <strong>{t('tipLabel')}</strong> {isOpen || isQuoted || isPendingPayment ? t('tip') : t('tipAssigned')}
+                  <strong>{t('tipLabel')}</strong> {PILOT_MODE ? t('pilotKeepPhone') : (isOpen || isQuoted || isPendingPayment ? t('tip') : t('tipAssigned'))}
                 </p>
               </div>
 
@@ -799,7 +804,7 @@ export default function RequestPage() {
                 <p className="mt-2 text-sm leading-6 text-slate-600">
                   {isOpen
                     ? t('cancelDialogOpen')
-                    : visibleRequest.provider_name
+                    : (!PILOT_MODE && visibleRequest.provider_name)
                       ? t('cancelDialogAssigned', { name: visibleRequest.provider_name })
                       : t('cancelDialogAssignedDefault')}
                 </p>
@@ -967,7 +972,7 @@ export default function RequestPage() {
                   )
                 })}
               </div>
-              {problemType && (
+              {problemType && !PILOT_MODE && (
                 <div className="mt-5 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-800">
                   <p>
                     <strong>{t('pricingLabel')}</strong> {t('pricingInfo')}
