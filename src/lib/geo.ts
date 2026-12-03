@@ -185,3 +185,24 @@ export function isTimestampWithinMinutes(timestamp: string | null, minutes: numb
 
   return Date.now() - parsed <= minutes * 60 * 1000
 }
+
+// Coarse UAE outline (lng, lat) with a margin of roughly 10-20 km so border
+// towns, offshore islands/waters and Musandam stay inside. Server-side service
+// area check; the bounding box above only guards the schema.
+const UAE_POLYGON: ReadonlyArray<readonly [number, number]> = [
+  [51.5, 23.9], [52.4, 25.2], [53.5, 25.9], [55.0, 26.2], [56.1, 26.6], [56.55, 26.5],
+  [56.6, 25.8], [56.6, 25.0], [56.2, 24.5], [56.0, 24.1], [55.9, 23.7], [55.8, 23.0],
+  [55.3, 22.55], [52.0, 22.6], [51.5, 23.3],
+]
+
+export function isInsideUae(coords: Coordinates): boolean {
+  let inside = false
+  for (let i = 0, j = UAE_POLYGON.length - 1; i < UAE_POLYGON.length; j = i++) {
+    const [xi, yi] = UAE_POLYGON[i]
+    const [xj, yj] = UAE_POLYGON[j]
+    if (yi > coords.lat !== yj > coords.lat && coords.lng < ((xj - xi) * (coords.lat - yi)) / (yj - yi) + xi) {
+      inside = !inside
+    }
+  }
+  return inside
+}

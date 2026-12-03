@@ -5,7 +5,7 @@ import { createAdminClient } from '@/lib/supabase/admin'
 import { createClient } from '@/lib/supabase/server'
 import { checkRateLimitAsync } from '@/lib/rate-limit'
 import { logger } from '@/lib/logger'
-import { roundDispatchCoordinate, UAE_BOUNDS, generateFuzzyCoordinates, distanceMeters } from '@/lib/geo'
+import { roundDispatchCoordinate, generateFuzzyCoordinates, distanceMeters, isInsideUae } from '@/lib/geo'
 
 // R6 (tiered dispatch API phase): GPS coordinates are mandatory. location_address
 // is now an optional descriptive note only — it can no longer substitute for a
@@ -16,8 +16,8 @@ const requestSchema = z.object({
   location_address: z.string().trim().max(300).optional().nullable(),
   note: z.string().trim().max(500).optional().nullable(),
   coords: z.object({
-    lng: z.number().min(UAE_BOUNDS.minLng).max(UAE_BOUNDS.maxLng),
-    lat: z.number().min(UAE_BOUNDS.minLat).max(UAE_BOUNDS.maxLat),
+    lng: z.number().min(-180).max(180),
+    lat: z.number().min(-90).max(90),
   }),
   // Recorded for analytics only — never gated on. Low-accuracy coordinates are
   // still better than rejecting a stranded customer's request.
@@ -266,6 +266,23 @@ export async function POST(req: NextRequest) {
 
   if (authError || !user) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  }
+
+  // Service area: the submitted coordinates must be inside the UAE. IP country is
+  // logged as a flag only (a VPN or a tourist roaming makes it unreliable).
+  const ipCountry = req.headers.get('x-vercel-ip-country')
+  if (!isInsideUae(parsed.data.coords)) {
+    logger.warn({ event: 'request_outside_uae', customer_id: user.id, ip_country: ipCountry })
+    return NextResponse.json(
+      {
+        error: 'RescueGo currently serves requests inside the UAE only. / خدمة RescueGo متاحة حالياً داخل الإمارات فقط.',
+        code: 'outside_uae',
+      },
+      { status: 422 }
+    )
+  }
+  if (ipCountry && ipCountry !== 'AE') {
+    logger.info({ event: 'request_ip_country_flag', customer_id: user.id, ip_country: ipCountry })
   }
 
   const rateLimit = await checkRateLimitAsync(`customer-request:${user.id}`, 10, 60 * 60 * 1000, 'customer_request_create')
