@@ -82,3 +82,7 @@ export function getPayPerJobFee(distanceMeters: number): number {
     ? PAY_PER_JOB_FEE_FAR_AED
     : PAY_PER_JOB_FEE_NEAR_AED
 }
+
+export function dateLocale(locale?: string): string {
+  return locale === 'ar' ? 'ar-AE-u-nu-latn' : 'en-AE'
+}

@@ -5,7 +5,7 @@ import { createAdminClient } from '@/lib/supabase/admin'
 import Navbar from '@/components/layout/Navbar'
 import { Card, CardBody, CardHeader } from '@/components/ui/Card'
 import Badge from '@/components/ui/Badge'
-import { getProblemLabel } from '@/lib/utils'
+import { getProblemLabel, dateLocale } from '@/lib/utils'
 import type { Metadata } from 'next'
 import type { ProblemType, RequestStatus } from '@/types'
 
@@ -88,15 +88,16 @@ function requestBadgeVariant(status: RequestStatus): 'success' | 'warning' | 'da
 function lifecycleLabel(
   request: AdminRequestRow,
   completedAt: string | null | undefined,
-  t: Awaited<ReturnType<typeof getTranslations>>
+  t: Awaited<ReturnType<typeof getTranslations>>,
+  locale: string
 ): string {
   if (request.status === 'cancelled') {
     return request.cancellation_actor
-      ? t('lifecycle.cancelledBy', { actor: request.cancellation_actor })
+      ? t('lifecycle.cancelledBy', { actor: locale === 'ar' ? (({ customer: 'العميل', provider: 'مقدم الخدمة', admin: 'الإدارة', system: 'النظام' } as Record<string, string>)[request.cancellation_actor] ?? request.cancellation_actor) : request.cancellation_actor })
       : t('lifecycle.cancelled')
   }
   if (request.status === 'completed') {
-    return completedAt ? t('lifecycle.completedOn', { date: new Date(completedAt).toLocaleDateString('en-AE') }) : t('lifecycle.completed')
+    return completedAt ? t('lifecycle.completedOn', { date: new Date(completedAt).toLocaleDateString(dateLocale(locale)) }) : t('lifecycle.completed')
   }
   if (request.status === 'en_route') return t('lifecycle.providerEnRoute')
   if (request.status === 'arrived') return t('lifecycle.providerOnSite')
@@ -255,7 +256,7 @@ export default async function AdminRequestsPage({
                             </div>
                           </td>
                           <td className="px-5 py-4 text-slate-600">
-                            <div>{lifecycleLabel(request, job?.completed_at, t)}</div>
+                            <div>{lifecycleLabel(request, job?.completed_at, t, locale)}</div>
                             {request.status === 'cancelled' && request.cancellation_compensation_type && (
                               <div className="mt-1 text-xs text-slate-400">
                                 {t('compensation', { type: request.cancellation_compensation_type.replaceAll('_', ' ') })}
@@ -270,9 +271,9 @@ export default async function AdminRequestsPage({
                                 : '-'}
                           </td>
                           <td className="px-5 py-4 text-xs text-slate-400">
-                            {new Date(request.created_at).toLocaleString('en-AE', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
+                            {new Date(request.created_at).toLocaleString(dateLocale(locale), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
                             {request.cancelled_at && (
-                              <div className="mt-1">{t('cancelledOn', { date: new Date(request.cancelled_at).toLocaleDateString('en-AE') })}</div>
+                              <div className="mt-1">{t('cancelledOn', { date: new Date(request.cancelled_at).toLocaleDateString(dateLocale(locale)) })}</div>
                             )}
                           </td>
                         </tr>

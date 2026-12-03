@@ -4,7 +4,7 @@ import Navbar from '@/components/layout/Navbar'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { createClient } from '@/lib/supabase/server'
 import RatingForm from '@/components/forms/RatingForm'
-import { getProblemLabel } from '@/lib/utils'
+import { getProblemLabel, dateLocale } from '@/lib/utils'
 import { CheckCircle2, MapPin, Star, UserRound } from 'lucide-react'
 import type { Metadata } from 'next'
 import type { ProblemType } from '@/types'
@@ -118,7 +118,7 @@ export default async function CustomerRatingsPage() {
                       </div>
                       <div className="rounded-2xl bg-slate-50 px-4 py-3 text-sm text-slate-500">
                         {job.completed_at
-                          ? new Date(job.completed_at).toLocaleDateString('en-AE', { day: 'numeric', month: 'short', year: 'numeric' })
+                          ? new Date(job.completed_at).toLocaleDateString(dateLocale(locale), { day: 'numeric', month: 'short', year: 'numeric' })
                           : t('completed')}
                       </div>
                     </div>
