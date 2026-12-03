@@ -739,6 +739,8 @@
       "loadError": "We couldn't load your current request",
       "sessionExpired": "Your session expired. Please sign in again.",
       "loadErrorDefault": "We couldn't load your current request. Please try again.",
+      "notCustomerTitle": "This is not a customer account",
+      "notCustomerDesc": "Recovery requests can only be placed from a customer account. To test the flow, sign in with a customer account.",
       "connectionLost": "Connection lost. Please check your internet connection and try again.",
       "tryAgain": "Try again",
       "providerReassigned": "Your provider is no longer assigned. We are searching for another provider.",

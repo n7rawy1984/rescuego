@@ -90,6 +90,7 @@ export default function RequestPage() {
   const [completedUnratedRequest, setCompletedUnratedRequest] = useState<CompletedUnratedRequest | null>(null)
   const [activeRequestLoading, setActiveRequestLoading] = useState(true)
   const [initialRequestError, setInitialRequestError] = useState('')
+  const [notCustomer, setNotCustomer] = useState(false)
   const [unratedJobsCount, setUnratedJobsCount] = useState(0)
   const [cancelConfirmOpen, setCancelConfirmOpen] = useState(false)
   const [cancelling, setCancelling] = useState(false)
@@ -120,6 +121,11 @@ export default function RequestPage() {
 
       if (activeRes.status === 401) {
         throw new Error(t('sessionExpired'))
+      }
+
+      if (activeRes.status === 403) {
+        setNotCustomer(true)
+        return
       }
 
       if (!activeRes.ok) {
@@ -486,6 +492,23 @@ export default function RequestPage() {
               <div className="h-3 w-4/5 animate-pulse rounded-full bg-slate-100" />
               <div className="h-3 w-2/3 animate-pulse rounded-full bg-slate-100" />
             </div>
+          </div>
+        </main>
+      </>
+    )
+  }
+
+  if (notCustomer) {
+    return (
+      <>
+        <Navbar />
+        <main className="min-h-screen bg-[#F8FAFC] px-4 py-8 pt-24">
+          <div className="mx-auto w-full max-w-lg rounded-3xl border border-[#DDE7EE] bg-white p-6 text-center shadow-xl shadow-slate-200/60 sm:p-8">
+            <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#E1F5EE] text-[#0F6E56]">
+              <HelpCircle className="h-6 w-6" aria-hidden="true" />
+            </div>
+            <h2 className="text-xl font-semibold text-slate-950">{t('notCustomerTitle')}</h2>
+            <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-slate-500">{t('notCustomerDesc')}</p>
           </div>
         </main>
       </>
