@@ -1,6 +1,6 @@
 # Moving the sub-daily crons to Supabase pg_cron (migration 060)
 
-Status: draft. Not applied. Do not apply before the steps below are reviewed.
+Status: applied to production on 2026-12-03. The steps below are kept as the record and for re-creating the jobs. Do not re-run on production.
 
 ## What changes
 - `vercel.json` keeps only the daily and weekly crons (`monthly-allowance-reset`, `weekly-sla-reset`). Vercel Hobby accepts these, so previews can build again.

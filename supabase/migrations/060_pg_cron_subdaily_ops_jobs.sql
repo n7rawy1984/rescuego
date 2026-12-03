@@ -6,7 +6,7 @@
 -- (every minute); every Vercel build fails on them. This migration schedules those
 -- two calls from the database instead. The daily and weekly crons stay on Vercel.
 --
--- STATUS: DRAFT. NOT APPLIED to production. Medo reviews and applies it himself.
+-- STATUS: APPLIED to production on 2026-12-03 (via the Supabase SQL editor, with Medo's go-ahead). Jobs ops-expire-requests and ops-marketplace-cron are active. Do not re-run.
 --
 -- SECRETS: nothing secret is in this file. The ops secret and the app base URL
 -- are read at run time from Supabase Vault (vault.decrypted_secrets):
