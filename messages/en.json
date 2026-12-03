@@ -1821,5 +1821,20 @@
     "description": "This page doesn't exist or has been moved. If you're broken down, help is still available.",
     "backHome": "Go Home",
     "requestRecovery": "Request Recovery"
+  },
+  "guestStart": {
+    "title": "Start the service",
+    "subtitle": "Enter your phone number so the tow operator can call you, then pick the problem and share your location. No signup, no email.",
+    "phoneLabel": "Mobile number",
+    "phoneHint": "UAE number, for example 0501234567. The operator will call this number.",
+    "start": "Start Service",
+    "badPhone": "Enter a valid UAE mobile number, like 0501234567.",
+    "captchaNeeded": "Wait a few seconds for the check to finish, then press start.",
+    "captchaFailed": "Verification failed. Try again.",
+    "tooMany": "Too many attempts. Try again shortly.",
+    "phoneLimited": "This number already started a request today. Call us for help.",
+    "phoneTaken": "This number is already registered. Log in from the login page.",
+    "generic": "Could not start right now. Try again or call us.",
+    "lastRequest": "Your last request on this device: #{id}. If you lose the request page, call us with this number."
   }
 }

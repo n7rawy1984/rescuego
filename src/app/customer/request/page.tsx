@@ -245,6 +245,13 @@ export default function RequestPage() {
     }
   }, [activeRequest?.id, loadRequestState])
 
+  // Guest flow: remember the last request id on this device (shown on /start if the session is lost).
+  const rememberedRequestId = activeRequest?.id ?? (submitted ? requestId : null)
+  useEffect(() => {
+    if (!rememberedRequestId) return
+    try { window.localStorage.setItem('rescuego:lastRequestId', rememberedRequestId) } catch {}
+  }, [rememberedRequestId])
+
   useEffect(() => {
     if (!activeRequest && !completedUnratedRequest) return
 

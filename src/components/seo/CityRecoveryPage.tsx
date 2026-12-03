@@ -33,7 +33,7 @@ export default function CityRecoveryPage({ city }: { city: City }) {
             <p className="mb-8 max-w-2xl text-lg text-slate-300">
               تعطلت سيارتك في {city.nameAr}؟ أرسل موقعك ونتابع طلبك، ويتصل بك مشغّل الونش مباشرة.
             </p>
-            <Link href="/customer/request" className="inline-block rounded-xl bg-[#1D9E75] px-8 py-4 text-lg font-bold text-white transition-colors hover:bg-[#0F6E56]">
+            <Link href="/start" className="inline-block rounded-xl bg-[#1D9E75] px-8 py-4 text-lg font-bold text-white transition-colors hover:bg-[#0F6E56]">
               ابدأ الخدمة
             </Link>
           </div>

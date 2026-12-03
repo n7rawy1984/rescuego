@@ -157,7 +157,7 @@ function primaryCtasForViewer(viewer: ViewerState, t: LandingPageTranslate) {
   }
 
   return {
-    primaryHref: '/customer/request',
+    primaryHref: '/start',
     primaryLabel: t('cta.requestRecovery'),
     secondaryHref: '/provider/register',
     secondaryLabel: t('cta.joinAsProvider'),
