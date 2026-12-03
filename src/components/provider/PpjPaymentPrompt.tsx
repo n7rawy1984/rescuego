@@ -93,6 +93,11 @@ export default function PpjPaymentPrompt({ requestId, feeAed, paymentWindowStart
           router.refresh()
           return
         }
+        if (res.status === 403 && typeof result?.error === 'string' && result.error.startsWith('Go online')) {
+          setError(t('goOnlineFirst'))
+          setSubmitting(false)
+          return
+        }
         setError(result?.error || t('genericError'))
         setSubmitting(false)
         return

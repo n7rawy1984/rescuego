@@ -927,7 +927,8 @@
       "warningSoon": "Less than 5 minutes left — complete payment before the selection is cancelled.",
       "genericError": "Payment could not be processed. Please try again.",
       "cancelledByCustomer": "The customer cancelled the request before payment was completed",
-      "selectionNoLongerAvailable": "This request is no longer awaiting your payment — the customer may have cancelled it or the selection expired."
+      "selectionNoLongerAvailable": "This request is no longer awaiting your payment — the customer may have cancelled it or the selection expired.",
+      "goOnlineFirst": "You are offline. Go online from the dashboard, then try again."
     },
     "pending": {
       "accountSuspended": "Account suspended",
@@ -1160,6 +1161,43 @@
       "manageBilling": "Manage Billing",
       "billingQuestions": "Questions about billing?",
       "contactSupport": "Contact Support"
+    },
+    "ppjPay": {
+      "loading": "Preparing secure payment...",
+      "loadingSub": "Opening the Stripe payment form safely.",
+      "loadingFallback": "Loading secure payment...",
+      "sessionInvalid": "This payment session is no longer valid.",
+      "loadFailed": "Could not load payment session. Please go back and try again.",
+      "invalid": "Invalid or expired payment session.",
+      "tryAgain": "Please go back to the dashboard and try again.",
+      "back": "Back to Dashboard",
+      "eyebrow": "Secure assignment payment",
+      "title": "Pay Per Job acceptance fee",
+      "payPrefix": "Pay",
+      "payFeeSuffix": "to accept this recovery request.",
+      "protectionLabel": "Assignment protection:",
+      "protectionBody": "Once payment is confirmed, the request will be assigned to you and appear as your active job. Exact customer location is shown only after payment and assignment. If the customer cancels before assignment finishes, a recovery credit will be added automatically.",
+      "stripeNote": "Secure payment powered by Stripe. Your card details are encrypted and never stored by RescueGo.",
+      "successTitle": "Payment confirmed. Assigning your request...",
+      "successDetail": "This payment is protected while assignment finishes."
+    },
+    "history": {
+      "title": "Job history",
+      "subtitle": "{count} jobs",
+      "backToDashboard": "Back to dashboard",
+      "completed": "Completed",
+      "cancelled": "Cancelled",
+      "customerCancelled": "Customer cancelled",
+      "released": "Released",
+      "locationUnavailable": "Location unavailable",
+      "serviceDefault": "Recovery service",
+      "dateUnavailable": "Date unavailable",
+      "statCompleted": "Completed",
+      "statEarnings": "Total earnings",
+      "statCustomerCancellations": "Customer cancellations",
+      "emptyTitle": "No job history yet",
+      "emptyBody": "Completed jobs, customer cancellations, and released requests will appear here.",
+      "showingRecent": "Showing the 50 most recent jobs."
     }
   },
   "pricing": {
