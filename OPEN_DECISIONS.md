@@ -43,3 +43,9 @@ Vercel preview URLs sit behind Vercel SSO login, so PR #2, #3 and #5 were build-
 
 ## Jobs-this-month counter counts a cancelled job (F17)
 A cancelled job still counts toward the subscriber's monthly job count. This is billing/quota logic, so I did not change it. Decide: should a customer-cancelled job give the slot back (the live test showed the slot restored for a cancel while en route, so check which cases count). Needs a look at the counter query before any change.
+
+## Notifications outside the app (deferred by Medo, 2026-12-03)
+Today only in-app live updates exist (Supabase realtime on provider dashboard and customer request page). No email, SMS, WhatsApp or push for new requests, quotes, assignment, arrival, completion or admin approvals. Medo said this is not needed now and can be added later. Nothing was built. When picked up it needs a vendor account, real phone numbers, per-message cost and consent text, so it needs Medo's explicit yes first.
+
+## Quote price bounds are still enforced in the database (open, not approved to change)
+submit_quote_atomic checks min/max fair price from fair_price_config. Migration 044 only widened the per-km rates, base_fee still applies. At 0 km distance the maximum quote equals base_fee (tow: 100 AED), so a quote above it fails with "Price exceeds the acceptable range" (English text), and the customer card can show a range like "100 - 100". The pilot rule says bounds are not enforced at pilot start. Decide whether to relax or disable the check. This is a DB function change, so it needs Medo's explicit approval. Nothing was changed.
