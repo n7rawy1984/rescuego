@@ -32,7 +32,7 @@ export async function POST(req: NextRequest) {
 
   const ip = clientIp(req)
 
-  const ipLimit = await checkRateLimitAsync(`guest-start-ip:${ip ?? 'unknown'}`, 5, 60 * 60 * 1000, 'guest_start_ip', 'hard')
+  const ipLimit = await checkRateLimitAsync(`guest-start-ip:${ip ?? 'unknown'}`, 5, 60 * 60 * 1000, 'guest_start_ip', 'soft')
   if (!ipLimit.allowed) {
     return NextResponse.json({ error: 'Too many attempts', code: 'rate_limited' }, { status: 429, headers: { 'Retry-After': String(ipLimit.retryAfter) } })
   }
@@ -46,16 +46,16 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Enter a valid UAE mobile number', code: 'bad_phone' }, { status: 400 })
   }
 
-  const phoneLimit = await checkRateLimitAsync(`guest-start-phone:${phone}`, 1, 24 * 60 * 60 * 1000, 'guest_start_phone', 'hard')
-  if (!phoneLimit.allowed) {
-    return NextResponse.json({ error: 'This number already started a request today', code: 'phone_limited' }, { status: 429, headers: { 'Retry-After': String(phoneLimit.retryAfter) } })
-  }
-
   const admin = createAdminClient()
 
   // users.phone is UNIQUE. Free it only from an old anonymous guest with no active request.
-  const { data: holder } = await admin.from('users').select('id, role').eq('phone', phone).maybeSingle<{ id: string; role: string | null }>()
+  // One start per phone per 24h is enforced from the database (no Redis dependency).
+  const { data: holder } = await admin.from('users').select('id, role, created_at').eq('phone', phone).maybeSingle<{ id: string; role: string | null; created_at: string | null }>()
   if (holder) {
+    const ageMs = holder.created_at ? Date.now() - new Date(holder.created_at).getTime() : Infinity
+    if (ageMs < 24 * 60 * 60 * 1000) {
+      return NextResponse.json({ error: 'This number already started a request today', code: 'phone_limited' }, { status: 429 })
+    }
     const { data: authUser } = await admin.auth.admin.getUserById(holder.id)
     const isGuest = authUser?.user?.is_anonymous === true
     const { data: active } = await admin.from('requests').select('id').eq('customer_id', holder.id).in('status', ACTIVE_STATUSES).limit(1)
