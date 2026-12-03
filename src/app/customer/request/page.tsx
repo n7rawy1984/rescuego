@@ -493,7 +493,7 @@ export default function RequestPage() {
     return (
       <>
         <Navbar />
-        <main className="min-h-screen bg-[#F8FAFC] px-4 py-8 pt-24">
+        <main className="min-h-screen bg-[#F8FAFC] px-4 py-8">
           <div className="mx-auto w-full max-w-lg rounded-3xl border border-[#DDE7EE] bg-white p-6 text-center shadow-xl shadow-slate-200/60 sm:p-8">
             <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#E1F5EE] text-[#0F6E56]">
               <Clock3 className="h-6 w-6 animate-pulse" aria-hidden="true" />
@@ -517,7 +517,7 @@ export default function RequestPage() {
     return (
       <>
         <Navbar />
-        <main className="min-h-screen bg-[#F8FAFC] px-4 py-8 pt-24">
+        <main className="min-h-screen bg-[#F8FAFC] px-4 py-8">
           <div className="mx-auto w-full max-w-lg rounded-3xl border border-[#DDE7EE] bg-white p-6 text-center shadow-xl shadow-slate-200/60 sm:p-8">
             <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#E1F5EE] text-[#0F6E56]">
               <HelpCircle className="h-6 w-6" aria-hidden="true" />
@@ -534,7 +534,7 @@ export default function RequestPage() {
     return (
       <>
         <Navbar />
-        <main className="min-h-screen bg-[#F8FAFC] px-4 py-8 pt-24">
+        <main className="min-h-screen bg-[#F8FAFC] px-4 py-8">
           <div className="mx-auto w-full max-w-lg rounded-3xl border border-red-100 bg-white p-6 text-center shadow-xl shadow-slate-200/60 sm:p-8">
             <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-red-50 text-red-500">
               <HelpCircle className="h-6 w-6" aria-hidden="true" />
@@ -570,7 +570,7 @@ export default function RequestPage() {
     return (
       <>
         <Navbar />
-        <main className="min-h-screen bg-[#F8FAFC] px-4 py-8 pt-24">
+        <main className="min-h-screen bg-[#F8FAFC] px-4 py-8">
           <div className="mx-auto max-w-2xl">
             <div className="mb-6 rounded-3xl border border-[#DDE7EE] bg-white p-5 shadow-sm sm:p-6">
               <p className="text-xs font-semibold uppercase tracking-wide text-[#0F6E56]">{t('jobCompleted')}</p>
@@ -639,7 +639,7 @@ export default function RequestPage() {
     return (
       <>
         <Navbar />
-        <main className="min-h-screen bg-[#F8FAFC] px-4 py-8 pt-24">
+        <main className="min-h-screen bg-[#F8FAFC] px-4 py-8">
           <div className="mx-auto w-full max-w-2xl">
             <div className="overflow-hidden rounded-3xl border border-[#DDE7EE] bg-white shadow-xl shadow-slate-200/60">
               <div className="border-b border-slate-100 bg-white p-5 text-center sm:p-7">
@@ -852,7 +852,7 @@ export default function RequestPage() {
   return (
     <>
       <Navbar />
-      <main className="min-h-screen bg-[#F8FAFC] px-4 py-8 pt-24">
+      <main className="min-h-screen bg-[#F8FAFC] px-4 py-8">
         <div className="mx-auto w-full max-w-3xl">
           {statusMessage && (
             <div className="mb-6 rounded-2xl border border-[#9FE1CB] bg-[#E1F5EE] p-4 text-sm font-medium text-[#0F6E56] shadow-sm">

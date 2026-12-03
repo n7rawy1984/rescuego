@@ -4,7 +4,7 @@ export default function AdminProvidersLoading() {
   return (
     <>
       <NavbarSkeleton />
-      <main className="min-h-screen bg-slate-50 px-4 py-8 pt-20">
+      <main className="min-h-screen bg-slate-50 px-4 py-8">
         <div className="mx-auto max-w-6xl">
           <div className="mb-8 space-y-3">
             <div className="h-4 w-36 animate-pulse rounded bg-slate-200" />

@@ -4,7 +4,7 @@ export default function AdminPerformanceLoading() {
   return (
     <>
       <NavbarSkeleton />
-      <main className="min-h-screen bg-slate-50 px-4 py-8 pt-20">
+      <main className="min-h-screen bg-slate-50 px-4 py-8">
         <div className="mx-auto max-w-6xl">
           <div className="mb-8 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
             <div className="space-y-3">

@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import Navbar from '@/components/layout/Navbar'
 import Button from '@/components/ui/Button'
 import Input from '@/components/ui/Input'
@@ -21,6 +21,7 @@ declare global {
 
 export default function GuestStartPage() {
   const t = useTranslations('guestStart')
+  const locale = useLocale()
   const router = useRouter()
   const [phone, setPhone] = useState('')
   const [token, setToken] = useState('')
@@ -46,7 +47,8 @@ export default function GuestStartPage() {
         callback: (value: string) => setToken(value),
         'expired-callback': () => setToken(''),
         'error-callback': () => setToken(''),
-        language: 'ar',
+        language: locale === 'en' ? 'en' : 'ar',
+        size: 'flexible',
       })
     }
     if (window.turnstile) { mount(); return }
@@ -55,7 +57,7 @@ export default function GuestStartPage() {
     script.async = true
     script.onload = mount
     document.head.appendChild(script)
-  }, [])
+  }, [locale])
 
   async function handleStart(e: React.FormEvent) {
     e.preventDefault()
@@ -91,7 +93,7 @@ export default function GuestStartPage() {
   return (
     <>
       <Navbar />
-      <main className="mx-auto max-w-md px-4 pb-16 pt-24">
+      <main className="mx-auto max-w-md px-4 pb-16 pt-10">
         <h1 className="text-2xl font-bold text-slate-950">{t('title')}</h1>
         <p className="mt-2 text-sm leading-6 text-slate-600">{t('subtitle')}</p>
         <form onSubmit={handleStart} className="mt-6 space-y-4">

@@ -115,9 +115,9 @@ export default async function PricingPage() {
   return (
     <>
       <Navbar />
-      <main className="bg-[#F8FAFC] pt-16">
+      <main className="bg-[#F8FAFC]">
         {LAUNCH_PROMO && (
-          <div className="mx-auto mt-5 max-w-6xl rounded-2xl border border-[#9FE1CB] bg-[#E1F5EE] px-4 py-3 text-center text-sm font-semibold text-[#0F6E56] shadow-sm">
+          <div className="mx-4 mt-5 max-w-6xl rounded-2xl border border-[#9FE1CB] sm:mx-auto bg-[#E1F5EE] px-4 py-3 text-center text-sm font-semibold text-[#0F6E56] shadow-sm">
             {t('launchPromo', { fee: PAY_PER_JOB_PROMO_FEE_AED })}
           </div>
         )}
@@ -253,20 +253,20 @@ export default async function PricingPage() {
           <div className="mx-auto max-w-3xl">
             <h2 className="mb-8 text-center text-2xl font-semibold text-slate-950">{t('comparison.title')}</h2>
             <div className="overflow-x-auto rounded-3xl border border-[#DDE7EE] bg-white shadow-sm">
-              <table className="w-full text-sm">
+              <table className="w-full text-xs sm:text-sm">
                 <thead className="bg-slate-950 text-white">
                   <tr>
                     {[t('comparison.feature'), t('plans.starter.name'), t('plans.pro.name'), t('plans.business.name')].map(heading => (
-                      <th key={heading} className="px-4 py-3 text-start font-semibold">{heading}</th>
+                      <th key={heading} className="px-2 py-3 text-start font-semibold sm:px-4">{heading}</th>
                     ))}
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   {comparisonRows.map((row) => (
                     <tr key={row} className="hover:bg-slate-50">
-                      <td className="px-4 py-3 font-medium text-slate-800">{t(`comparison.rows.${row}.label`)}</td>
+                      <td className="px-2 py-3 font-medium text-slate-800 sm:px-4">{t(`comparison.rows.${row}.label`)}</td>
                       {PLAN_IDS.map((planId) => (
-                        <td key={`${row}-${planId}`} className="px-4 py-3 text-slate-600">{t(`comparison.rows.${row}.${planId}`)}</td>
+                        <td key={`${row}-${planId}`} className="px-2 py-3 text-slate-600 sm:px-4">{t(`comparison.rows.${row}.${planId}`)}</td>
                       ))}
                     </tr>
                   ))}

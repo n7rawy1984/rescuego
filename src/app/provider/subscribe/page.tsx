@@ -67,7 +67,7 @@ export default async function SubscribePage({ searchParams }: SubscribePageProps
   return (
     <>
       <Navbar />
-      <main className="min-h-screen bg-[#F8FAFC] px-4 py-8 pt-24">
+      <main className="min-h-screen bg-[#F8FAFC] px-4 py-8">
         <div className="mx-auto w-full max-w-6xl">
           <div className="mb-8 overflow-hidden rounded-3xl border border-[#DDE7EE] bg-white p-5 shadow-xl shadow-slate-200/50 sm:p-7">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
