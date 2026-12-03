@@ -778,6 +778,8 @@
       "step3DescArrived": "Your provider has arrived at your location.",
       "step3DescEnRoute": "Your provider is heading to your location now.",
       "step3DescDefault": "Provider will head to your location after accepting.",
+      "step1DescAnswered": "Your request was received by providers and is moving forward",
+      "tipAssigned": "Keep your phone nearby. Your provider may call you for arrival details.",
       "step4Title": "Pay provider directly",
       "step4Desc": "Cash or card. RescueGo never charges drivers.",
       "step5Title": "Service complete",
