@@ -4,7 +4,7 @@ export default function CustomerHistoryLoading() {
   return (
     <>
       <NavbarSkeleton />
-      <main className="min-h-screen bg-[#F8FAFC] px-4 py-8 pt-24">
+      <main className="min-h-screen bg-[#F8FAFC] px-4 py-8">
         <div className="mx-auto w-full max-w-4xl">
           <div className="mb-6 rounded-3xl border border-[#DDE7EE] bg-white p-5 shadow-xl shadow-slate-200/50 sm:p-6">
             <div className="h-3 w-36 animate-pulse rounded-full bg-slate-200" />

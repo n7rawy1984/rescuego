@@ -508,7 +508,7 @@ export default function ProviderRegisterPage() {
   return (
     <>
       <Navbar />
-      <main className="min-h-screen bg-[#F8FAFC] px-4 py-8 pt-24">
+      <main className="min-h-screen bg-[#F8FAFC] px-4 py-8">
         {LAUNCH_PROMO && (
           <div className="mx-auto mb-6 max-w-3xl rounded-2xl border border-[#9FE1CB] bg-[#E1F5EE] px-4 py-3 text-center text-sm font-semibold text-[#0F6E56] shadow-sm">
             {t('launchOffer', { fee: PAY_PER_JOB_PROMO_FEE_AED })}

@@ -143,7 +143,7 @@ export default function PpjPayPage() {
   return (
     <>
       <Navbar />
-      <main className="min-h-screen bg-[#F8FAFC] px-4 py-8 pt-24">
+      <main className="min-h-screen bg-[#F8FAFC] px-4 py-8">
         <Suspense fallback={<div className="mx-auto max-w-md rounded-3xl border border-[#DDE7EE] bg-white p-8 text-center text-slate-500 shadow-sm">{t('loadingFallback')}</div>}>
           <PpjPayContent />
         </Suspense>

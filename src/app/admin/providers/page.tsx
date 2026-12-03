@@ -178,7 +178,7 @@ export default async function AdminProvidersPage({
   return (
     <>
       <NavbarServer />
-      <main className="min-h-screen bg-slate-50 pt-20 px-4 py-8">
+      <main className="min-h-screen bg-slate-50 px-4 py-8">
         <div className="max-w-6xl mx-auto">
           <div className="mb-8 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">

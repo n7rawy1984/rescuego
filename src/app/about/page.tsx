@@ -33,7 +33,7 @@ export default async function AboutPage() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }} />
       <NavbarServer />
-      <main className="pt-16">
+      <main>
         <section className="bg-slate-950 text-white px-4 py-20 text-center">
           <h1 className="text-3xl md:text-5xl font-bold mb-4">{t('title')}</h1>
           <p className="text-slate-300 text-lg max-w-2xl mx-auto">{t('heroSubtitle')}</p>
@@ -52,7 +52,7 @@ export default async function AboutPage() {
                 <h3 className="font-bold text-slate-900 text-lg mb-2">{t('before.title')}</h3>
                 <ul className="flex flex-col gap-2 text-slate-600 text-sm">
                   {beforeItems.map(p => (
-                    <li key={p} className="flex items-center gap-2"><span className="text-red-400">x</span>{p}</li>
+                    <li key={p} className="flex items-center gap-2"><span className="text-red-400" aria-hidden="true">✕</span>{p}</li>
                   ))}
                 </ul>
               </div>
