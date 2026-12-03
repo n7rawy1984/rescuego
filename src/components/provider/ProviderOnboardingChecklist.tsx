@@ -81,22 +81,13 @@ export default function ProviderOnboardingChecklist({
 
   if (status === 'active' && incompleteItems.length === 0) {
     return (
-      <Card className="mb-6 border-green-200 bg-green-50 shadow-sm shadow-green-100/70">
-        <CardBody className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-start gap-3">
-            <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-green-100 text-green-700">
-              <ShieldCheck className="h-5 w-5" aria-hidden="true" />
-            </div>
-            <div>
-              <p className="font-semibold text-green-900">{t('accountReadyTitle')}</p>
-              <p className="mt-1 text-sm text-green-700">
-                {t('accountReadyDescription')}
-              </p>
-            </div>
-          </div>
-          {verifiedBadge ? <Badge variant="success">{t('trustedRecoveryPartner')}</Badge> : null}
-        </CardBody>
-      </Card>
+      <div className="mb-4 flex items-center justify-between gap-3 rounded-xl border border-green-200 bg-green-50 px-4 py-2.5">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <ShieldCheck className="h-4 w-4 shrink-0 text-green-700" aria-hidden="true" />
+          <p className="truncate text-sm font-medium text-green-900">{t('accountReadyTitle')}</p>
+        </div>
+        {verifiedBadge ? <Badge variant="success">{t('trustedRecoveryPartner')}</Badge> : null}
+      </div>
     )
   }
 
