@@ -1,4 +1,5 @@
 import { redirect } from 'next/navigation'
+import { getLocale } from 'next-intl/server'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import Navbar from '@/components/layout/Navbar'
@@ -41,6 +42,9 @@ function StarDisplay({ stars, size = 'sm' }: { stars: number; size?: 'sm' | 'lg'
 }
 
 export default async function ProviderRatingsPage() {
+  const locale = await getLocale()
+  const ar = locale === 'ar'
+  const reviewsWord = (n: number) => (ar ? (n === 1 ? 'تقييم' : 'تقييمات') : `review${n !== 1 ? 's' : ''}`)
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect('/auth/login?redirect=/provider/ratings')
@@ -86,14 +90,14 @@ export default async function ProviderRatingsPage() {
             href="/provider/dashboard"
             className="inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-700"
           >
-            <ChevronLeft className="h-4 w-4" />
-            Back to dashboard
+            <ChevronLeft className="h-4 w-4 rtl:rotate-180" />
+            {ar ? 'العودة إلى لوحة التحكم' : 'Back to dashboard'}
           </Link>
-          <h1 className="mt-3 text-2xl font-bold text-slate-900">My Ratings</h1>
+          <h1 className="mt-3 text-2xl font-bold text-slate-900">{ar ? 'تقييماتي' : 'My Ratings'}</h1>
           <p className="mt-1 text-sm text-slate-500">
             {allRatings.length > 0
-              ? `${allRatings.length} review${allRatings.length !== 1 ? 's' : ''} from customers.`
-              : 'No reviews yet.'}
+              ? (ar ? `${allRatings.length} ${reviewsWord(allRatings.length)} من العملاء.` : `${allRatings.length} ${reviewsWord(allRatings.length)} from customers.`)
+              : (ar ? 'لا توجد تقييمات بعد.' : 'No reviews yet.')}
           </p>
         </div>
 
@@ -103,7 +107,7 @@ export default async function ProviderRatingsPage() {
               <div className="text-center sm:text-start">
                 <p className="text-4xl font-bold text-slate-900">{average!.toFixed(1)}</p>
                 <StarDisplay stars={Math.round(average!)} size="lg" />
-                <p className="mt-1 text-xs text-slate-500">{allRatings.length} review{allRatings.length !== 1 ? 's' : ''}</p>
+                <p className="mt-1 text-xs text-slate-500">{allRatings.length} {reviewsWord(allRatings.length)}</p>
               </div>
               <div className="flex-1 space-y-1.5">
                 {breakdown.map(({ star, count }) => (
@@ -129,8 +133,8 @@ export default async function ProviderRatingsPage() {
             <div className="divide-y divide-slate-100">
               {allRatings.map((rating) => {
                 const problemType = rating.jobs?.requests?.problem_type ?? null
-                const label = problemType ? getProblemLabel(problemType) : 'Service'
-                const dateStr = new Date(rating.created_at).toLocaleString('en-AE', {
+                const label = problemType ? getProblemLabel(problemType, locale) : (ar ? 'خدمة' : 'Service')
+                const dateStr = new Date(rating.created_at).toLocaleString(ar ? 'ar-AE' : 'en-AE', {
                   day: 'numeric',
                   month: 'short',
                   year: 'numeric',
@@ -156,16 +160,16 @@ export default async function ProviderRatingsPage() {
               <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-slate-100 text-slate-400">
                 <Star className="h-6 w-6" aria-hidden="true" />
               </div>
-              <p className="font-semibold text-slate-800">No ratings yet</p>
+              <p className="font-semibold text-slate-800">{ar ? 'لا توجد تقييمات بعد' : 'No ratings yet'}</p>
               <p className="mt-2 text-sm text-slate-500">
-                Customer ratings will appear here after you complete jobs.
+                {ar ? 'ستظهر تقييمات العملاء هنا بعد إتمام المهام.' : 'Customer ratings will appear here after you complete jobs.'}
               </p>
             </div>
           )}
         </div>
 
         {allRatings.length === 50 && (
-          <p className="mt-4 text-center text-xs text-slate-400">Showing the 50 most recent ratings.</p>
+          <p className="mt-4 text-center text-xs text-slate-400">{ar ? 'عرض آخر 50 تقييماً.' : 'Showing the 50 most recent ratings.'}</p>
         )}
 
       </main>
