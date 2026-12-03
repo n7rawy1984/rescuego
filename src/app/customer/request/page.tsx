@@ -29,6 +29,7 @@ type SubmitResponse = {
   id?: string
   status?: RequestStatus
   error?: string
+  code?: string
 }
 
 type ActiveRequest = {
@@ -414,7 +415,7 @@ export default function RequestPage() {
           setError('')
           return
         }
-        setError(data?.error ?? t('submitError'))
+        setError(data?.code === 'outside_uae' ? t('outsideUae') : (data?.error ?? t('submitError')))
         setLoading(false)
         return
       }

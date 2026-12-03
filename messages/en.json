@@ -888,6 +888,7 @@
       "locationRequiredHint": "GPS location is required to submit a request.",
       "gpsLocationConfirmed": "GPS location captured",
       "validationError": "Please select a problem type, phone number, and location details.",
+      "outsideUae": "RescueGo currently serves requests inside the UAE only. Your location appears to be outside the UAE.",
       "submitError": "Unable to submit request right now. Please try again.",
       "confirmTitle": "Confirm your request",
       "confirmDesc": "Review the details before sending them to nearby providers.",
