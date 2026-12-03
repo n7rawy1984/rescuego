@@ -40,3 +40,6 @@ The API allows completing from `arrived` (code allows accepted/en_route/arrived/
 
 ## Preview testing blocked
 Vercel preview URLs sit behind Vercel SSO login, so PR #2, #3 and #5 were build-checked only, not clicked through. Testing them live needs either a Vercel login on the owning account or merging and testing on production.
+
+## Jobs-this-month counter counts a cancelled job (F17)
+A cancelled job still counts toward the subscriber's monthly job count. This is billing/quota logic, so I did not change it. Decide: should a customer-cancelled job give the slot back (the live test showed the slot restored for a cancel while en route, so check which cases count). Needs a look at the counter query before any change.
