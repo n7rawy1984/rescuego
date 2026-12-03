@@ -262,7 +262,7 @@ export default async function AdminProvidersPage({
                               {t('review.openReview')}
                             </Link>
                             <div className="flex flex-col gap-1 pt-1">
-                              {DOCUMENT_SLOTS.map(({ key, labelKey }) => {
+                              {needsDocumentLinks(provider.status, activeFilter) && DOCUMENT_SLOTS.map(({ key, labelKey }) => {
                                 const url = provider.documentLinks[key]
                                 const label = t(labelKey)
                                 return url ? (
