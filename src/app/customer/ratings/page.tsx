@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation'
-import { getTranslations } from 'next-intl/server'
+import { getLocale, getTranslations } from 'next-intl/server'
 import Navbar from '@/components/layout/Navbar'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { createClient } from '@/lib/supabase/server'
@@ -33,6 +33,7 @@ type CompletedJobRow = {
 
 export default async function CustomerRatingsPage() {
   const t = await getTranslations('customer.ratings')
+  const locale = await getLocale()
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect('/auth/login?redirect=/customer/ratings')
@@ -99,7 +100,7 @@ export default async function CustomerRatingsPage() {
                           {t('ratingNeeded')}
                         </div>
                         <h2 className="mt-3 text-lg font-semibold text-slate-950">
-                          {job.requests?.problem_type ? getProblemLabel(job.requests.problem_type) : t('completedService')}
+                          {job.requests?.problem_type ? getProblemLabel(job.requests.problem_type, locale) : t('completedService')}
                         </h2>
                         <div className="mt-3 grid gap-2 text-sm text-slate-500">
                           <p className="flex items-center gap-2">

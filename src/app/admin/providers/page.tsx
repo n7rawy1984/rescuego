@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation'
-import { getTranslations } from 'next-intl/server'
+import { getLocale, getTranslations } from 'next-intl/server'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import NavbarServer from '@/components/layout/NavbarServer'
@@ -109,6 +109,7 @@ export default async function AdminProvidersPage({
   searchParams?: Promise<{ filter?: string }>
 }) {
   const t = await getTranslations('admin.providers')
+  const locale = await getLocale()
   const params = await searchParams
   const activeFilter = FILTERS.some((filter) => filter.id === params?.filter)
     ? params?.filter as ProviderFilter
@@ -237,7 +238,7 @@ export default async function AdminProvidersPage({
                           <div className="max-w-56 break-words">{provider.users?.email ?? t('dash')}</div>
                           <div className="text-xs text-slate-400">{provider.users?.phone ?? t('noPhone')}</div>
                         </td>
-                        <td className="px-5 py-4"><Badge variant="info">{getPlanLabel(provider.plan)}</Badge></td>
+                        <td className="px-5 py-4"><Badge variant="info">{getPlanLabel(provider.plan, locale)}</Badge></td>
                         <td className="px-5 py-4">
                           <Badge variant={statusBadgeVariant(provider.status)}>
                             {t(`statusLabel.${provider.status}`)}

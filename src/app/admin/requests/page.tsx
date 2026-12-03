@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation'
-import { getTranslations } from 'next-intl/server'
+import { getLocale, getTranslations } from 'next-intl/server'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import Navbar from '@/components/layout/Navbar'
@@ -112,6 +112,7 @@ export default async function AdminRequestsPage({
   searchParams?: Promise<{ filter?: string }>
 }) {
   const t = await getTranslations('admin.requests')
+  const locale = await getLocale()
   const params = await searchParams
   const activeFilter: RequestFilter = REQUEST_FILTERS.some((f) => f.id === params?.filter)
     ? params!.filter as RequestFilter
@@ -231,7 +232,7 @@ export default async function AdminRequestsPage({
                       return (
                         <tr key={request.id} className="align-top hover:bg-slate-50">
                           <td className="px-5 py-4">
-                            <div className="font-medium text-slate-800">{getProblemLabel(request.problem_type)}</div>
+                            <div className="font-medium text-slate-800">{getProblemLabel(request.problem_type, locale)}</div>
                             <div className="mt-1 font-mono text-xs text-slate-400">{request.id.slice(0, 8)}</div>
                           </td>
                           <td className="px-5 py-4 text-slate-600">

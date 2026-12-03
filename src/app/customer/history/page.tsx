@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation'
-import { getTranslations } from 'next-intl/server'
+import { getLocale, getTranslations } from 'next-intl/server'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
@@ -44,6 +44,7 @@ const statusColors: Record<RequestStatus, string> = {
 
 export default async function CustomerHistoryPage() {
   const t = await getTranslations('customer.history')
+  const locale = await getLocale()
   const statusLabelMap: Record<RequestStatus, string> = {
     open: t('statusOpen'),
     quoted: 'Quoted',
@@ -156,7 +157,7 @@ export default async function CustomerHistoryPage() {
                             )}
                           </div>
                           <div className="min-w-0">
-                            <div className="font-semibold text-slate-950">{getProblemLabel(req.problem_type)}</div>
+                            <div className="font-semibold text-slate-950">{getProblemLabel(req.problem_type, locale)}</div>
                             <div className="mt-1 flex items-start gap-2 text-sm text-slate-500">
                               <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
                               <span className="break-words">{req.location_address ?? t('locationNotRecorded')}</span>

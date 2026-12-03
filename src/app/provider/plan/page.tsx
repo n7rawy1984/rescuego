@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation'
-import { getTranslations } from 'next-intl/server'
+import { getLocale, getTranslations } from 'next-intl/server'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import Navbar from '@/components/layout/Navbar'
@@ -28,6 +28,7 @@ type PlanProviderRow = {
 
 export default async function ProviderPlanPage() {
   const t = await getTranslations('provider.plan')
+  const locale = await getLocale()
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect('/auth/login?redirect=/provider/plan')
@@ -84,7 +85,7 @@ export default async function ProviderPlanPage() {
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">{t('currentPlanLabel')}</p>
-                <p className="mt-1 text-2xl font-bold text-slate-900">{getPlanLabel(provider.plan)}</p>
+                <p className="mt-1 text-2xl font-bold text-slate-900">{getPlanLabel(provider.plan, locale)}</p>
                 {isPayPerJob ? (
                   <p className="mt-1 text-sm text-slate-500">
                     {LAUNCH_PROMO

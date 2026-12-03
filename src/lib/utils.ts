@@ -14,23 +14,32 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
 }
 
-export function getProblemLabel(type: ProblemType): string {
+const PROBLEM_LABELS_AR: Record<ProblemType, string> = {
+  flat_tire: 'إطار مثقوب',
+  battery: 'مشكلة في البطارية',
+  tow: 'مطلوب سحب',
+  other: 'أخرى',
+}
+
+export function getProblemLabel(type: ProblemType, locale?: string): string {
   const labels: Record<ProblemType, string> = {
     flat_tire: 'Flat Tire',
     battery: 'Battery Issue',
     tow: 'Tow Required',
     other: 'Other',
   }
+  if (locale === 'ar') return PROBLEM_LABELS_AR[type] ?? labels[type]
   return labels[type]
 }
 
-export function getPlanLabel(plan: ProviderPlan): string {
+export function getPlanLabel(plan: ProviderPlan, locale?: string): string {
   const labels: Record<ProviderPlan, string> = {
     starter: 'Starter',
     pro: 'Pro',
     business: 'Business',
     pay_per_job: 'Pay Per Job',
   }
+  if (locale === 'ar' && plan === 'pay_per_job') return 'الدفع لكل مهمة'
   return labels[plan]
 }
 

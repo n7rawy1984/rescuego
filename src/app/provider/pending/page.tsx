@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation'
-import { getTranslations } from 'next-intl/server'
+import { getLocale, getTranslations } from 'next-intl/server'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import Navbar from '@/components/layout/Navbar'
@@ -33,6 +33,7 @@ type KycLogRow = {
 
 export default async function ProviderPendingPage() {
   const t = await getTranslations('provider.pending')
+  const locale = await getLocale()
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
 
@@ -196,7 +197,7 @@ export default async function ProviderPendingPage() {
             <CardBody>
               {state.planComplete ? (
                 <p className="text-sm text-slate-600">
-                  <span className="font-medium">{t('selectedPlan')}</span> {getPlanLabel(provider.plan)}
+                  <span className="font-medium">{t('selectedPlan')}</span> {getPlanLabel(provider.plan, locale)}
                 </p>
               ) : (
                 <Link href="/provider/register" className="text-sm font-medium text-emerald-600 hover:underline">

@@ -27,7 +27,7 @@ import DismissibleNotice from '@/components/provider/DismissibleNotice'
 import { getProviderLocationDisplay } from '@/lib/location-display'
 import { logger } from '@/lib/logger'
 import type { Metadata } from 'next'
-import { getTranslations } from 'next-intl/server'
+import { getLocale, getTranslations } from 'next-intl/server'
 import { PAY_PER_JOB_PROMO_FEE_AED, PROVIDER_RADIUS_METERS, PROVIDER_STALE_MINUTES, SUPPORT_EMAIL } from '@/types'
 import type { ProblemType, ProviderPlan, ProviderStatus, RequestStatus } from '@/types'
 
@@ -222,6 +222,7 @@ export default async function ProviderDashboardPage({
   searchParams?: Promise<{ payment?: string; payment_intent?: string; redirect_status?: string }>
 }) {
   const t = await getTranslations('provider.dashboard')
+  const locale = await getLocale()
   const tPpjPrompt = await getTranslations('provider.ppjPaymentPrompt')
 
   const params = await searchParams
@@ -549,7 +550,7 @@ export default async function ProviderDashboardPage({
     const activity = recentActivityStatus(job, t)
     return {
       id: job.id,
-      problemLabel: job.requests?.problem_type ? getProblemLabel(job.requests.problem_type) : t('serviceDefault'),
+      problemLabel: job.requests?.problem_type ? getProblemLabel(job.requests.problem_type, locale) : t('serviceDefault'),
       badgeLabel: activity.label,
       badgeVariant: activity.badge,
       location: safeActivityLocation(job.requests?.location_address, t),
@@ -569,7 +570,7 @@ export default async function ProviderDashboardPage({
             name={provider.users?.name?.split(' ')[0] ?? t('providerDefault')}
             rating={provider.rating}
             status={provider.status}
-            planLabel={getPlanLabel(provider.plan)}
+            planLabel={getPlanLabel(provider.plan, locale)}
             verified={provider.verified_badge}
             hasRecentJobs={Boolean(recentJobs?.length)}
           />
@@ -662,7 +663,7 @@ export default async function ProviderDashboardPage({
               {/* STAT CARDS */}
               <ProviderStatsGrid
                 jobsThisMonth={provider.jobs_this_month}
-                planLabel={getPlanLabel(provider.plan)}
+                planLabel={getPlanLabel(provider.plan, locale)}
                 isPayPerJob={allowance.isPayPerJob}
                 isUnlimited={allowance.isUnlimited}
                 remainingJobs={allowance.remaining}
@@ -769,7 +770,7 @@ export default async function ProviderDashboardPage({
                         <h2 className="font-semibold text-slate-900">{t('customerCancelledRequest')}</h2>
                         <p className="text-sm text-slate-600">
                           {recentCustomerCancellation.problem_type
-                            ? t('problemCancelledByCustomer', { problem: getProblemLabel(recentCustomerCancellation.problem_type) })
+                            ? t('problemCancelledByCustomer', { problem: getProblemLabel(recentCustomerCancellation.problem_type, locale) })
                             : t('recentRequestCancelledByCustomer')}
                           {' '}
                           {/* accepted_at is null when the cancel happened during the PPJ
@@ -816,7 +817,7 @@ export default async function ProviderDashboardPage({
                   <CardBody>
                     <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                       <div className="min-w-0">
-                        <div className="font-semibold text-slate-800">{getProblemLabel(activeRequest.problem_type)}</div>
+                        <div className="font-semibold text-slate-800">{getProblemLabel(activeRequest.problem_type, locale)}</div>
                         {(activeRequest.price_estimate_min != null || activeRequest.price_estimate_max != null) && (
                           <div className="mt-1 text-sm text-slate-500">
                             {t('estimated')}{' '}
