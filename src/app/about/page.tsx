@@ -6,7 +6,7 @@ import { getTranslations } from 'next-intl/server'
 
 export const metadata: Metadata = {
   title: 'About RescueGo — UAE Roadside Recovery Marketplace',
-  description: "Learn about RescueGo — UAE's first open marketplace connecting drivers to vetted roadside recovery providers across all emirates.",
+  description: "Learn about RescueGo, a simple way for drivers in the UAE to reach a local roadside recovery operator.",
   alternates: { canonical: 'https://www.rescuego.ae/about' },
 }
 
@@ -17,7 +17,7 @@ const organizationSchema = {
   name: 'RescueGo',
   url: 'https://www.rescuego.ae',
   logo: 'https://www.rescuego.ae/logo.svg',
-  description: "UAE's first open marketplace connecting drivers to vetted roadside recovery providers across all emirates.",
+  description: "A simple way for drivers in the UAE to reach a local roadside recovery operator.",
   foundingDate: '2024',
   areaServed: 'AE',
   sameAs: ['https://www.instagram.com/rescuego24', 'https://www.tiktok.com/@rescuego24', 'https://www.youtube.com/@rescuego24'],
