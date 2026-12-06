@@ -144,8 +144,6 @@ export async function POST(req: NextRequest) {
       already_quoted: { msg: 'You already submitted a quote for this request', status: 409 },
       capacity_full: { msg: 'Complete your active job before quoting', status: 409 },
       daily_limit_reached: { msg: 'Daily quote limit reached', status: 429 },
-      price_too_low: { msg: 'Price is too low for this service', status: 422 },
-      price_too_high: { msg: 'Price exceeds the acceptable range', status: 422 },
       // Migration 055 (Phase 3 Item A): tier-delay authorization gate. Hardcoded
       // English strings here are a known AGENTS.md i18n gap -- tracked as
       // DEFERRED_PRODUCT_BACKLOG.md P15, ships with the next translation batch.

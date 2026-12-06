@@ -12,6 +12,7 @@ type Quote = {
   expires_at: string
   provider_anonymous_id: string
   provider_rating: number
+  provider_rating_count?: number
   provider_verified: boolean
   distance_km: number
   score: number
@@ -33,7 +34,6 @@ export default function CustomerQuoteList({ requestId }: Props) {
   const t = useTranslations('components.customerQuoteList')
   const router = useRouter()
   const [quotes, setQuotes] = useState<Quote[]>([])
-  const [priceRange, setPriceRange] = useState<{ min: number; max: number } | null>(null)
   const [loading, setLoading] = useState(true)
   const [selecting, setSelecting] = useState<string | null>(null)
   const [error, setError] = useState('')
@@ -53,7 +53,6 @@ export default function CustomerQuoteList({ requestId }: Props) {
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const applyQuotesResult = useCallback((result: QuotesResponse) => {
     setQuotes(result.data ?? [])
-    setPriceRange(result.price_range ?? null)
     setLoading(false)
   }, [])
 
@@ -179,11 +178,6 @@ export default function CustomerQuoteList({ requestId }: Props) {
     <div className="space-y-3">
       <div className="flex items-center justify-between">
         <h3 className="text-sm font-semibold text-slate-700">{t('availableQuotes', { count: visibleQuotes.length })}</h3>
-        {priceRange && (
-          <span className="text-xs text-slate-400">
-            {t('fairRange', { min: priceRange.min.toFixed(0), max: priceRange.max.toFixed(0) })}
-          </span>
-        )}
       </div>
 
       {visibleQuotes.map((quote) => {
@@ -203,7 +197,7 @@ export default function CustomerQuoteList({ requestId }: Props) {
                 <div>
                   <div className="flex items-center gap-1">
                     <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" aria-hidden="true" />
-                    <span className="text-xs font-medium text-slate-700">{quote.provider_rating.toFixed(1)}</span>
+                    <span className="text-xs font-medium text-slate-700">{(quote.provider_rating_count ?? 1) === 0 ? t('newProvider') : quote.provider_rating.toFixed(1)}</span>
                     {quote.provider_verified && (
                       <ShieldCheck className="h-3.5 w-3.5 text-[#1D9E75]" aria-label={t('verified')} />
                     )}

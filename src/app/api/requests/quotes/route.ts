@@ -41,6 +41,7 @@ type ScoredQuote = {
   expires_at: string
   provider_anonymous_id: string
   provider_rating: number
+  provider_rating_count: number
   provider_verified: boolean
   distance_km: number
   score: number
@@ -116,11 +117,18 @@ export async function GET(req: NextRequest) {
     { data: providers },
     { data: providerLocations },
     { data: fairPriceConfig },
+    { data: ratingRows },
   ] = await Promise.all([
     admin.from('providers').select('id, rating, plan, verified_badge, jobs_this_month').in('id', providerIds),
     admin.from('provider_locations').select('provider_id, location').in('provider_id', providerIds),
     admin.from('fair_price_config').select('*').eq('service_type', request.problem_type).single<FairPriceConfig>(),
+    admin.from('ratings').select('provider_id').in('provider_id', providerIds),
   ])
+
+  const ratingCountByProvider = new Map<string, number>()
+  for (const row of (ratingRows ?? []) as { provider_id: string }[]) {
+    ratingCountByProvider.set(row.provider_id, (ratingCountByProvider.get(row.provider_id) ?? 0) + 1)
+  }
 
   const providerMap = new Map<string, ProviderData>()
   if (providers) {
@@ -197,6 +205,7 @@ export async function GET(req: NextRequest) {
       expires_at: quote.expires_at,
       provider_anonymous_id: anonymousId,
       provider_rating: provider.rating ?? 4.0,
+      provider_rating_count: ratingCountByProvider.get(quote.provider_id) ?? 0,
       provider_verified: provider.verified_badge ?? false,
       distance_km: Number(providerDistanceKm.toFixed(1)),
       score: scoreResult.totalScore,

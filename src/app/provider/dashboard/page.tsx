@@ -468,6 +468,7 @@ export default async function ProviderDashboardPage({
       .from('request_quotes')
       .select('request_id')
       .eq('provider_id', provider.id)
+      .in('status', ['pending', 'selected']) // rejected/expired quotes may be re-submitted (migration 062)
       .in('request_id', requestIds)
 
     if (existingQuotes && existingQuotes.length > 0) {

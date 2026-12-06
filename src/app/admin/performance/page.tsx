@@ -68,6 +68,7 @@ export default async function AdminPerformancePage({
     admin
       .from('providers')
       .select('id, plan, status, rating, jobs_this_month, verified_badge, users(name, phone)')
+      .eq('is_test', false)
       .order('rating', { ascending: false })
       .returns<ProviderRow[]>(),
     admin
