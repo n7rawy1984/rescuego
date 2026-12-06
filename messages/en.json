@@ -451,18 +451,18 @@
   "landing": {
     "hero": {
       "title": "Roadside Recovery in the UAE",
-      "subtitle": "Broken down? Get instant help from the nearest trusted provider",
+      "subtitle": "Broken down? Send your location and a tow operator will call you",
       "cta": "Request Help Now",
       "ctaProvider": "Join as Provider"
     },
     "features": {
       "title": "Why RescueGo?",
-      "fast": "Fast Response",
-      "fastDesc": "Nearby providers ready to help within minutes",
-      "trusted": "Trusted Providers",
-      "trustedDesc": "All providers are verified and certified",
-      "transparent": "Transparent Pricing",
-      "transparentDesc": "Know the cost upfront — no hidden fees",
+      "fast": "Simple Request",
+      "fastDesc": "Share your location and we pass your request to a nearby tow operator",
+      "trusted": "Local Operators",
+      "trustedDesc": "We work with local tow operators",
+      "transparent": "Clear Pricing",
+      "transparentDesc": "The operator tells you the price before the job starts. No fee for you",
       "coverage": "Full Coverage",
       "coverageDesc": "Available across all UAE emirates"
     },
@@ -504,7 +504,7 @@
     },
     "cta": {
       "title": "Need help?",
-      "subtitle": "Request a rescue now and get help within minutes",
+      "subtitle": "Send your location and a tow operator will call you",
       "button": "Request Help"
     },
     "stats": {
@@ -569,7 +569,7 @@
         },
         "3": {
           "title": "Urgent support",
-          "descriptor": "24/7 request flow"
+          "descriptor": "Request any time"
         },
         "eyebrow": "Roadside services",
         "title": "Built around common UAE breakdowns"
@@ -659,7 +659,7 @@
     },
     "register": {
       "title": "Create Account",
-      "subtitle": "Register to get instant roadside recovery",
+      "subtitle": "Register to request roadside recovery",
       "name": "Full Name",
       "namePlaceholder": "Enter your full name",
       "email": "Email",
@@ -836,9 +836,9 @@
       "rateNow": "Rate now",
       "pageEyebrow": "Customer request",
       "pageTitle": "Request roadside help",
-      "pageSubtitle": "Tell us what happened, share where you are, and nearby verified providers can accept your request.",
+      "pageSubtitle": "Tell us what happened, share where you are, and a tow operator will call you.",
       "requestHistory": "Request history",
-      "verifiedProviders": "Verified providers",
+      "verifiedProviders": "Your details stay private",
       "verifiedProvidersDesc": "Your exact details are shared only after assignment.",
       "locationSupported": "Location supported",
       "locationSupportedDesc": "Share your GPS location. You can add a clear landmark to help.",
@@ -903,7 +903,9 @@
       "paymentDisclaimer": "Payment is made directly to the provider after service. RescueGo does not charge you.",
       "submitRequest": "Submit Request",
       "stepLabel": "Step",
-      "stepOf": "of"
+      "stepOf": "of",
+      "howItWorksTitle": "How it works",
+      "howItWorksBody": "Send your location and a tow operator will call you. There is no fee for you, and you can cancel at any time."
     },
     "history": {
       "title": "Request History",
@@ -1774,12 +1776,12 @@
   },
   "about": {
     "title": "About RescueGo",
-    "mission": "Our mission is to make roadside recovery fast, reliable, and transparent for every driver in the UAE.",
-    "heroSubtitle": "The UAE's first open marketplace for roadside recovery. Built for drivers, powered by providers.",
+    "mission": "Our mission is to make roadside recovery simple and clear for every driver in the UAE.",
+    "heroSubtitle": "A simple way to reach a recovery operator in the UAE. Built for drivers, powered by local operators.",
     "problem": {
       "title": "The Problem We Solve",
-      "p1": "In the UAE, when your car breaks down — whether on Sheikh Zayed Road, the Abu Dhabi highway, or in the desert — you have no reliable way to find a nearby, trusted recovery provider quickly.",
-      "p2": "Existing solutions are fragmented: phone calls, WhatsApp groups, or apps tied to a single company. No open marketplace exists. Until now."
+      "p1": "In the UAE, when your car breaks down, whether on Sheikh Zayed Road, the Abu Dhabi highway, or in the desert, it can be hard to quickly find a recovery operator near you.",
+      "p2": "Today people rely on phone calls, WhatsApp groups, or apps tied to a single company."
     },
     "before": {
       "label": "Before",
@@ -1794,18 +1796,18 @@
     },
     "solution": {
       "title": "The RescueGo Solution",
-      "p1": "RescueGo connects drivers with broken-down vehicles to nearby, vetted recovery providers in real time. Providers pay to access the platform — customers use it completely free.",
+      "p1": "RescueGo connects drivers with broken-down vehicles to nearby recovery operators. Operators pay to use the platform. Customers use it for free.",
       "p2": "We never touch customer money. You pay the provider directly, cash or card. We just connect you."
     },
     "after": {
       "label": "After",
       "title": "With RescueGo",
       "items": {
-        "0": "One tap — providers notified instantly",
-        "1": "Emirates ID verified providers only",
-        "2": "Live GPS tracking on map",
-        "3": "Price range shown before you request",
-        "4": "Mandatory ratings after every job"
+        "0": "One tap request, no signup",
+        "1": "A tow operator calls you to confirm",
+        "2": "You share your GPS location so the operator can find you",
+        "3": "You hear the price from the operator before the job starts",
+        "4": "Free for the customer"
       }
     },
     "builder": {
