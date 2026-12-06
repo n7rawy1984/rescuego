@@ -904,6 +904,10 @@ export default function RequestPage() {
                 {t('requestHistory')}
               </Link>
             </div>
+            <div className="mt-4 rounded-2xl border border-[#BFE6D8] bg-[#F1FAF6] p-4 text-start">
+              <p className="text-sm font-semibold text-[#0F6E56]">{t('howItWorksTitle')}</p>
+              <p className="mt-1 text-sm leading-6 text-slate-700">{t('howItWorksBody')}</p>
+            </div>
             <div className="mt-5 hidden gap-3 sm:grid sm:grid-cols-3">
               <div className="rounded-2xl border border-slate-100 bg-slate-50 p-4">
                 <ShieldCheck className="h-5 w-5 text-[#1D9E75]" aria-hidden="true" />
