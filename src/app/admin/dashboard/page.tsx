@@ -59,22 +59,22 @@ export default async function AdminDashboardPage() {
     { count: failedOveragePayments },
     { data: stuckJobs },
   ] = await Promise.all([
-    supabase.from('users').select('*', { count: 'exact', head: true }).eq('role', 'customer'),
-    supabase.from('users').select('*', { count: 'exact', head: true }).eq('role', 'provider'),
-    supabase.from('providers').select('*', { count: 'exact', head: true }).eq('status', 'active'),
-    supabase.from('providers').select('*', { count: 'exact', head: true }).in('status', ['pending', 'under_review']),
-    supabase.from('providers').select('*', { count: 'exact', head: true }).eq('status', 'suspended'),
-    supabase.from('requests').select('*', { count: 'exact', head: true }).eq('status', 'open'),
-    supabase.from('requests').select('*', { count: 'exact', head: true }).eq('status', 'accepted'),
-    supabase.from('requests').select('*', { count: 'exact', head: true }).eq('status', 'en_route'),
-    supabase.from('requests').select('*', { count: 'exact', head: true }).eq('status', 'arrived'),
-    supabase.from('requests').select('*', { count: 'exact', head: true }).eq('status', 'in_progress'),
-    supabase.from('requests').select('*', { count: 'exact', head: true }).eq('status', 'completed'),
-    supabase.from('requests').select('*', { count: 'exact', head: true }).eq('status', 'expired'),
-    supabase.from('requests').select('*', { count: 'exact', head: true }),
+    supabase.from('users').select('*', { count: 'exact', head: true }).eq('is_test', false).eq('role', 'customer'),
+    supabase.from('users').select('*', { count: 'exact', head: true }).eq('is_test', false).eq('role', 'provider'),
+    supabase.from('providers').select('*', { count: 'exact', head: true }).eq('is_test', false).eq('status', 'active'),
+    supabase.from('providers').select('*', { count: 'exact', head: true }).eq('is_test', false).in('status', ['pending', 'under_review']),
+    supabase.from('providers').select('*', { count: 'exact', head: true }).eq('is_test', false).eq('status', 'suspended'),
+    supabase.from('requests').select('*', { count: 'exact', head: true }).eq('is_test', false).eq('status', 'open'),
+    supabase.from('requests').select('*', { count: 'exact', head: true }).eq('is_test', false).eq('status', 'accepted'),
+    supabase.from('requests').select('*', { count: 'exact', head: true }).eq('is_test', false).eq('status', 'en_route'),
+    supabase.from('requests').select('*', { count: 'exact', head: true }).eq('is_test', false).eq('status', 'arrived'),
+    supabase.from('requests').select('*', { count: 'exact', head: true }).eq('is_test', false).eq('status', 'in_progress'),
+    supabase.from('requests').select('*', { count: 'exact', head: true }).eq('is_test', false).eq('status', 'completed'),
+    supabase.from('requests').select('*', { count: 'exact', head: true }).eq('is_test', false).eq('status', 'expired'),
+    supabase.from('requests').select('*', { count: 'exact', head: true }).eq('is_test', false),
     supabase.from('stripe_events').select('id, type, status, processed_at, error_message').order('updated_at', { ascending: false }).limit(10),
     supabase.from('payout_log').select('*').order('created_at', { ascending: false }).limit(5),
-    supabase.from('providers').select('*', { count: 'exact', head: true }).eq('status', 'active').not('stripe_subscription_id', 'is', null),
+    supabase.from('providers').select('*', { count: 'exact', head: true }).eq('is_test', false).eq('status', 'active').not('stripe_subscription_id', 'is', null),
     supabase.from('stripe_events').select('*', { count: 'exact', head: true }).eq('status', 'failed'),
     supabase.from('overage_payments').select('*', { count: 'exact', head: true }).eq('status', 'failed'),
     admin
@@ -82,6 +82,7 @@ export default async function AdminDashboardPage() {
       .select('request_id, en_route_at, arrived_at, requests!inner(id, status, problem_type, location_address)')
       .lt('en_route_at', stuckCutoff)
       .in('requests.status', ['en_route', 'arrived'])
+      .eq('requests.is_test', false)
       .is('completed_at', null)
       .returns<StuckJobRow[]>(),
   ])
